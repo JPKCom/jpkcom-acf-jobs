@@ -344,6 +344,40 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_ability_capability' ) ) {
 
 }
 
+if ( ! function_exists( function: 'jpkcom_acf_jobs_ability_required_capabilities' ) ) {
+
+    /**
+     * Capabilities the ability declares as `required_capabilities` (WordPress 7.2).
+     *
+     * From 7.2 on core checks each of them with current_user_can() before the
+     * permission callback, and its REST list reports them, so a client can ask for
+     * only the abilities the current user may run (`has_required_capabilities`).
+     * The value is the capability the permission callback checks
+     * (jpkcom_acf_jobs_ability_capability()), read once at registration;
+     * the permission callback stays and both must pass. Empty before 7.2,
+     * where WP_Ability knows no such property and reports it through
+     * _doing_it_wrong(), and for a blank capability, which core would refuse
+     * together with the whole registration.
+     *
+     * @since 1.5.9
+     *
+     * @param string $ability Ability name.
+     * @return list<string> Capabilities, or an empty list.
+     */
+    function jpkcom_acf_jobs_ability_required_capabilities( string $ability ): array {
+
+        if ( ! class_exists( 'WP_Ability', false ) || ! method_exists( 'WP_Ability', 'get_required_capabilities' ) ) {
+            return [];
+        }
+
+        $capability = jpkcom_acf_jobs_ability_capability( $ability );
+
+        return '' === trim( $capability ) ? [] : [ $capability ];
+
+    }
+
+}
+
 if ( ! function_exists( function: 'jpkcom_acf_jobs_ability_meta' ) ) {
 
     /**
@@ -3948,6 +3982,10 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_register_abilities' ) ) {
         }
 
         foreach ( jpkcom_acf_jobs_get_ability_definitions() as $name => $args ) {
+            $required = jpkcom_acf_jobs_ability_required_capabilities( $name );
+            if ( [] !== $required ) {
+                $args['required_capabilities'] = $required;
+            }
 
             if ( wp_register_ability( $name, $args ) === null ) {
 

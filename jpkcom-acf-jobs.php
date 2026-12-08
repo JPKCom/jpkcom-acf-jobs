@@ -3,17 +3,17 @@
 Plugin Name: JPKCom ACF Jobs
 Plugin URI: https://github.com/JPKCom/jpkcom-acf-jobs
 Description: Job application plugin for ACF
-Version: 1.5.8
+Version: 1.5.9
 Author: Jean Pierre Kolb <jpk@jpkc.com>
 Author URI: https://www.jpkc.com/
 Contributors: JPKCom
 Tags: ACF, Fields, CPT, CTT, Taxonomy, Forms
 Requires Plugins: advanced-custom-fields-pro, acf-quickedit-fields
 Requires at least: 7.0
-Tested up to: 7.1
+Tested up to: 7.2
 Requires PHP: 8.3
 Network: true
-Stable tag: 1.5.8
+Stable tag: 1.5.9
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: jpkcom-acf-jobs
@@ -33,7 +33,7 @@ if ( ! defined( constant_name: 'WPINC' ) ) {
  * @since 1.0.0
  */
 if ( ! defined( 'JPKCOM_ACFJOBS_VERSION' ) ) {
-	define( 'JPKCOM_ACFJOBS_VERSION', '1.5.8' );
+	define( 'JPKCOM_ACFJOBS_VERSION', '1.5.9' );
 }
 
 if ( ! defined( 'JPKCOM_ACFJOBS_BASENAME' ) ) {
@@ -257,6 +257,23 @@ add_action( 'init', function(): void {
     }
 
 }, 5 );
+
+
+/**
+ * Rewrite rules on activation and deactivation
+ *
+ * The activation hook asks the next request to flush (on `init`, priority
+ * 999, once every post type and taxonomy above is registered); the
+ * deactivation hook unregisters them and flushes. Not overridable like the
+ * files above: this is the plugin's lifecycle, not its content.
+ *
+ * @since 1.5.9
+ */
+require_once JPKCOM_ACFJOBS_PLUGIN_PATH . 'includes/rewrite-lifecycle.php';
+
+add_action( 'init', 'jpkcom_acfjobs_apply_rewrite_flush', 999 );
+register_activation_hook( __FILE__, 'jpkcom_acfjobs_schedule_rewrite_flush' );
+register_deactivation_hook( __FILE__, 'jpkcom_acfjobs_deactivate_rewrites' );
 
 
 /**
