@@ -274,6 +274,13 @@ request.</p>
 <dd>Resolve the capability required to run an ability.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_ability_required_capabilities">jpkcom_acf_jobs_ability_required_capabilities()</a>
+    <span>
+                                &nbsp;: array&lt;int, string&gt;    </span>
+</dt>
+<dd>Capabilities the ability declares as `required_capabilities` (WordPress 7.2).</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_ability_meta">jpkcom_acf_jobs_ability_meta()</a>
     <span>
                                 &nbsp;: array&lt;string|int, mixed&gt;    </span>
@@ -1335,6 +1342,76 @@ machine-readable access, which a site may want to restrict further.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_ability_required_capabilities">
+        jpkcom_acf_jobs_ability_required_capabilities()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_ability_required_capabilities" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">367</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Capabilities the ability declares as `required_capabilities` (WordPress 7.2).</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_ability_required_capabilities</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$ability</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;int, string&gt;</span></code>
+
+        <section class="phpdocumentor-description"><p>From 7.2 on core checks each of them with current_user_can() before the
+permission callback, and its REST list reports them, so a client can ask for
+only the abilities the current user may run (<code class="prettyprint">has_required_capabilities</code>).
+The value is the capability the permission callback checks
+(jpkcom_acf_jobs_ability_capability()), read once at registration;
+the permission callback stays and both must pass. Empty before 7.2,
+where WP_Ability knows no such property and reports it through
+_doing_it_wrong(), and for a blank capability, which core would refuse
+together with the whole registration.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$ability</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Ability name.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_ability_required_capabilities_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_ability_required_capabilities_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.5.9</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;int, string&gt;</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Capabilities, or an empty list.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_ability_meta">
         jpkcom_acf_jobs_ability_meta()
         <a href="namespaces/default.html#function_jpkcom_acf_jobs_ability_meta" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1343,7 +1420,7 @@ machine-readable access, which a site may want to restrict further.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">367</span>
+    <span class="phpdocumentor-element-found-in__line">401</span>
 
     </aside>
 
@@ -1412,7 +1489,7 @@ without annotations is POST-only.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">424</span>
+    <span class="phpdocumentor-element-found-in__line">458</span>
 
     </aside>
 
@@ -1469,7 +1546,7 @@ keys are.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">499</span>
+    <span class="phpdocumentor-element-found-in__line">533</span>
 
     </aside>
 
@@ -1527,7 +1604,7 @@ defined(), because referencing an undefined constant is a fatal on PHP 8.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">566</span>
+    <span class="phpdocumentor-element-found-in__line">600</span>
 
     </aside>
 
@@ -1609,7 +1686,7 @@ companies would return 500 and have no way to know it had dropped 100.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">625</span>
+    <span class="phpdocumentor-element-found-in__line">659</span>
 
     </aside>
 
@@ -1673,7 +1750,7 @@ to false because that total is the only thing this call exists to produce.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">663</span>
+    <span class="phpdocumentor-element-found-in__line">697</span>
 
     </aside>
 
@@ -1750,7 +1827,7 @@ two causes partition the difference rather than overlapping.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">734</span>
+    <span class="phpdocumentor-element-found-in__line">768</span>
 
     </aside>
 
@@ -1829,7 +1906,7 @@ input, and a single transposed letter in a real axis behaved identically.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">795</span>
+    <span class="phpdocumentor-element-found-in__line">829</span>
 
     </aside>
 
@@ -1895,7 +1972,7 @@ must not turn into guessing what was meant.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">853</span>
+    <span class="phpdocumentor-element-found-in__line">887</span>
 
     </aside>
 
@@ -1963,7 +2040,7 @@ clause has no such tell, which is why that case is an error instead.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">894</span>
+    <span class="phpdocumentor-element-found-in__line">928</span>
 
     </aside>
 
@@ -2054,7 +2131,7 @@ get_term_by() are available and where the <code class="prettyprint">unknown</cod
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1051</span>
+    <span class="phpdocumentor-element-found-in__line">1085</span>
 
     </aside>
 
@@ -2146,7 +2223,7 @@ stack overflow, which no ability callback may risk.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1118</span>
+    <span class="phpdocumentor-element-found-in__line">1152</span>
 
     </aside>
 
@@ -2257,7 +2334,7 @@ uncaught fatal on the declared 6.9 floor.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1248</span>
+    <span class="phpdocumentor-element-found-in__line">1282</span>
 
     </aside>
 
@@ -2356,7 +2433,7 @@ the limit differs from the commitment at a shallower level in any case.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1330</span>
+    <span class="phpdocumentor-element-found-in__line">1364</span>
 
     </aside>
 
@@ -2420,7 +2497,7 @@ under a general name.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1395</span>
+    <span class="phpdocumentor-element-found-in__line">1429</span>
 
     </aside>
 
@@ -2497,7 +2574,7 @@ comparison and needs no list of names to hold.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1506</span>
+    <span class="phpdocumentor-element-found-in__line">1540</span>
 
     </aside>
 
@@ -2589,7 +2666,7 @@ this ability built, taken from nowhere else.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1600</span>
+    <span class="phpdocumentor-element-found-in__line">1634</span>
 
     </aside>
 
@@ -2652,7 +2729,7 @@ to, so a missing relation is not a divergence.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1624</span>
+    <span class="phpdocumentor-element-found-in__line">1658</span>
 
     </aside>
 
@@ -2712,7 +2789,7 @@ to, so a missing relation is not a divergence.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1642</span>
+    <span class="phpdocumentor-element-found-in__line">1676</span>
 
     </aside>
 
@@ -2772,7 +2849,7 @@ to, so a missing relation is not a divergence.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1660</span>
+    <span class="phpdocumentor-element-found-in__line">1694</span>
 
     </aside>
 
@@ -2832,7 +2909,7 @@ to, so a missing relation is not a divergence.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">1688</span>
+    <span class="phpdocumentor-element-found-in__line">1722</span>
 
     </aside>
 
@@ -2890,7 +2967,7 @@ different shape.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2283</span>
+    <span class="phpdocumentor-element-found-in__line">2317</span>
 
     </aside>
 
@@ -2959,7 +3036,7 @@ job IDs rather than from one query per value.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2653</span>
+    <span class="phpdocumentor-element-found-in__line">2687</span>
 
     </aside>
 
@@ -3059,7 +3136,7 @@ is an uncaught fatal on the declared 6.9 floor.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3436</span>
+    <span class="phpdocumentor-element-found-in__line">3470</span>
 
     </aside>
 
@@ -3138,7 +3215,7 @@ the rule it reports on.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3539</span>
+    <span class="phpdocumentor-element-found-in__line">3573</span>
 
     </aside>
 
@@ -3230,7 +3307,7 @@ caller may only ever narrow what it emits on the strength of it.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3661</span>
+    <span class="phpdocumentor-element-found-in__line">3695</span>
 
     </aside>
 
@@ -3316,7 +3393,7 @@ block, never add one, so this is a narrowing and never a disclosure.</li>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3891</span>
+    <span class="phpdocumentor-element-found-in__line">3925</span>
 
     </aside>
 
@@ -3362,7 +3439,7 @@ loses the race.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3942</span>
+    <span class="phpdocumentor-element-found-in__line">3976</span>
 
     </aside>
 
@@ -3406,7 +3483,7 @@ checked rather than assumed.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">4005</span>
+    <span class="phpdocumentor-element-found-in__line">4043</span>
 
     </aside>
 
@@ -3498,7 +3575,7 @@ site owner wants published; it goes to the log instead.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">4042</span>
+    <span class="phpdocumentor-element-found-in__line">4080</span>
 
     </aside>
 
@@ -3558,7 +3635,7 @@ site owner wants published; it goes to the log instead.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">4060</span>
+    <span class="phpdocumentor-element-found-in__line">4098</span>
 
     </aside>
 
@@ -3618,7 +3695,7 @@ site owner wants published; it goes to the log instead.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">4078</span>
+    <span class="phpdocumentor-element-found-in__line">4116</span>
 
     </aside>
 
@@ -3736,6 +3813,7 @@ site owner wants published; it goes to the log instead.</p>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_ability_query_jobs">jpkcom_acf_jobs_ability_query_jobs()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_ability_query_jobs_inner">jpkcom_acf_jobs_ability_query_jobs_inner()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_ability_related_vocabulary">jpkcom_acf_jobs_ability_related_vocabulary()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_ability_required_capabilities">jpkcom_acf_jobs_ability_required_capabilities()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_ability_unbacked_claim">jpkcom_acf_jobs_ability_unbacked_claim()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_ability_validate_input_keys">jpkcom_acf_jobs_ability_validate_input_keys()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_ability_visibility_counts">jpkcom_acf_jobs_ability_visibility_counts()</a></li>

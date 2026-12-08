@@ -3,17 +3,17 @@
 **Plugin Name:** JPKCom ACF Jobs  
 **Plugin URI:** https://github.com/JPKCom/jpkcom-acf-jobs  
 **Description:** Job application plugin for ACF  
-**Version:** 1.5.8  
+**Version:** 1.5.9  
 **Author:** Jean Pierre Kolb <jpk@jpkc.com>  
 **Author URI:** https://www.jpkc.com/  
 **Contributors:** JPKCom  
 **Tags:** ACF, Fields, CPT, CTT, Taxonomy, Forms  
 **Requires Plugins:** advanced-custom-fields-pro, acf-quickedit-fields  
 **Requires at least:** 7.0  
-**Tested up to:** 7.1  
+**Tested up to:** 7.2  
 **Requires PHP:** 8.3  
 **Network:** true  
-**Stable tag:** 1.5.8  
+**Stable tag:** 1.5.9  
 **License:** GPL-2.0-or-later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Text Domain:** jpkcom-acf-jobs  
@@ -363,6 +363,12 @@ This plugin is **network-compatible**. To install on a multisite network:
 
 
 ## Changelog
+
+### 1.5.9
+* Fixed: after activating the plugin the job pages (single jobs, the archive, locations and companies) answered 404 until the permalinks were saved by hand: nothing rebuilt the rewrite rules once the post types were registered (measured on WordPress 7.2-RC6 with WP-CLI 2.12 and 3.0.1; not new in 7.2). The activation now has them rebuilt once on the next request, when every post type and taxonomy is registered, and the deactivation removes the plugin's post types and taxonomies before rebuilding, so their rules no longer stay behind. Requests that arrive in parallel right after the activation get the new rules too: they each rebuild them until the first request has written them, and a WordPress quirk that left such a request on the old rules (its option cache is not refreshed when another request has just written the same rules) is handled. Measured: 31 of 40 parallel first requests answered 404 without this, 0 of 40 with it
+* Added: on WordPress 7.2 the abilities declare the capability they need (`read`, or what the `jpkcom_acf_jobs_ability_capability` filter returns) as `required_capabilities`. WordPress checks it before the permission check of each ability, which stays as it is, and the abilities list over REST with `has_required_capabilities=true` shows each user only the abilities they may run. Nothing changes on WordPress 7.0 and 7.1
+* Fixed: a JPKCom plugin installed as a Git worktree or submodule, where `.git` is a file rather than a folder, is now recognised as a version-control checkout and is no longer offered the release package, which would have replaced the working tree. WordPress 7.2's own automatic updater checks the same way (updater 1.5.1)
+* Changed: `Tested up to` raised to WordPress 7.2 (tested against 7.2-RC6), and tested with WP-CLI 3.0.1
 
 ### 1.5.8
 * Added: updates for inactive JPKCom plugins. WordPress never runs the code of a deactivated plugin, so its own updater never ran and it was never offered an update. Every JPKCom plugin now ships updater 1.5.0; one copy answers for all installed JPKCom plugins, active or not, with the update row, the icon and "View details". The SHA-256 check applies to an inactive plugin exactly as to an active one. On multisite, at least one JPKCom plugin must be network-active or active on the main site
