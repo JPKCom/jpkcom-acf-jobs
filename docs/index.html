@@ -246,7 +246,7 @@
             <dt class="phpdocumentor-table-of-contents__entry -constant -public">
     <a class="" href="namespaces/default.html#constant_JPKCOM_ACFJOBS_VERSION">JPKCOM_ACFJOBS_VERSION</a>
     <span>
-        &nbsp;: mixed&nbsp;= &#039;1.5.9&#039;                            </span>
+        &nbsp;: mixed&nbsp;= &#039;1.5.10&#039;                            </span>
 </dt>
 
     </dl>
@@ -658,6 +658,27 @@
                                 &nbsp;: void    </span>
 </dt>
 <dd>Output Bootstrap 5 pagination navigation</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_fields_hidden">jpkcom_acf_jobs_fields_hidden()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Whether the fields of a post are hidden in the current request</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_hide_field_value">jpkcom_acf_jobs_hide_field_value()</a>
+    <span>
+                                &nbsp;: mixed    </span>
+</dt>
+<dd>Hide a field value when ACF formats it for display</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_password_form_fallback">jpkcom_acf_jobs_password_form_fallback()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Print the password form on a locked single job that has not shown it yet</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_acfjobs_rewrite_objects">jpkcom_acfjobs_rewrite_objects()</a>
@@ -1432,7 +1453,7 @@ check costs no query.</p>
     <span class="phpdocumentor-signature__visibility">public</span>
         <span class="phpdocumentor-signature__type">mixed</span>
     <span class="phpdocumentor-signature__name">JPKCOM_ACFJOBS_VERSION</span>
-    = <span class="phpdocumentor-signature__default-value">&#039;1.5.9&#039;</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;1.5.10&#039;</span>
 </code>
 
 
@@ -4876,7 +4897,7 @@ the contract, not a defensive afterthought.</p>
 reach this function depending on whether the field's key reference row exists.
 Anything else yields null rather than a guess.</p>
 <p>Deliberately not written as date( 'Y-m-d', strtotime( $raw ) ), the form used in
-includes/schema.php:71: under strict_types a false from strtotime() makes date()
+includes/schema.php:79: under strict_types a false from strtotime() makes date()
 throw a TypeError, and on the WP 6.9 floor a Throwable out of an ability callback
 is an uncaught fatal.</p>
 <p>is_string() is not enough to make createFromFormat() safe: a PHP string can carry
@@ -5420,6 +5441,207 @@ Includes proper ARIA labels and accessible markup.</p>
 
             </section>
 
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_fields_hidden">
+        jpkcom_acf_jobs_fields_hidden()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_fields_hidden" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/password-protection.php"><a href="files/includes-password-protection.html"><abbr title="includes/password-protection.php">password-protection.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">38</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Whether the fields of a post are hidden in the current request</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_fields_hidden</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+        <section class="phpdocumentor-description"><p>True for a job, company or location whose password the visitor has not
+entered. As for the post content, editors need the password on the website
+too; in wp-admin, AJAX and REST everybody who can edit the post reads its
+fields without it. Cron and WP-CLI always do.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post ID.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_fields_hidden_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_fields_hidden_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.5.10</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>True when the fields must not be shown.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_hide_field_value">
+        jpkcom_acf_jobs_hide_field_value()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_hide_field_value" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/password-protection.php"><a href="files/includes-password-protection.html"><abbr title="includes/password-protection.php">password-protection.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">80</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Hide a field value when ACF formats it for display</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_hide_field_value</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$check</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$field</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+
+        <section class="phpdocumentor-description"><p>Only here, never in acf/pre_load_value: ACF reads the unformatted value when
+it saves (the old rows in add_row(), the other side of a two-way relation,
+the inputs of acf_form()), and what is hidden from it there it deletes.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$check</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Null, or the value another callback returned.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$value</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The loaded value.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>ACF post ID: 5 or &quot;post_5&quot; for posts, &quot;term_5&quot; or &quot;options&quot; otherwise.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$field</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The field.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_hide_field_value_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_hide_field_value_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.5.10</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">mixed</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>An empty value of the field's type for a hidden field, $check otherwise.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_password_form_fallback">
+        jpkcom_acf_jobs_password_form_fallback()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_password_form_fallback" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/password-protection.php"><a href="files/includes-password-protection.html"><abbr title="includes/password-protection.php">password-protection.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">122</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Print the password form on a locked single job that has not shown it yet</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_password_form_fallback</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+        <section class="phpdocumentor-description"><p>For themes with their own single-job.php, which does not know about the form:
+jpkcom_acf_jobs_get_template_part() calls this in place of the first partial.
+A template without any of the plugin's partials gets the form in the footer,
+because without it nobody could enter the password.</p>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_password_form_fallback_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_password_form_fallback_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.5.10</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+    
 </article>
                     <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_acfjobs_rewrite_objects">

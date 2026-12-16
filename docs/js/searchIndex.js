@@ -591,6 +591,21 @@ Search.appendIndex(
             "summary": "Output\u0020Bootstrap\u00205\u0020pagination\u0020navigation",
             "url": "namespaces/default.html#function_jpkcom_acf_jobs_pagination"
         },                {
+            "fqsen": "\\jpkcom_acf_jobs_fields_hidden\u0028\u0029",
+            "name": "jpkcom_acf_jobs_fields_hidden",
+            "summary": "Whether\u0020the\u0020fields\u0020of\u0020a\u0020post\u0020are\u0020hidden\u0020in\u0020the\u0020current\u0020request",
+            "url": "namespaces/default.html#function_jpkcom_acf_jobs_fields_hidden"
+        },                {
+            "fqsen": "\\jpkcom_acf_jobs_hide_field_value\u0028\u0029",
+            "name": "jpkcom_acf_jobs_hide_field_value",
+            "summary": "Hide\u0020a\u0020field\u0020value\u0020when\u0020ACF\u0020formats\u0020it\u0020for\u0020display",
+            "url": "namespaces/default.html#function_jpkcom_acf_jobs_hide_field_value"
+        },                {
+            "fqsen": "\\jpkcom_acf_jobs_password_form_fallback\u0028\u0029",
+            "name": "jpkcom_acf_jobs_password_form_fallback",
+            "summary": "Print\u0020the\u0020password\u0020form\u0020on\u0020a\u0020locked\u0020single\u0020job\u0020that\u0020has\u0020not\u0020shown\u0020it\u0020yet",
+            "url": "namespaces/default.html#function_jpkcom_acf_jobs_password_form_fallback"
+        },                {
             "fqsen": "\\JPKCOM_ACFJOBS_FLUSH_OPTION",
             "name": "JPKCOM_ACFJOBS_FLUSH_OPTION",
             "summary": "Option\u0020that\u0020asks\u0020the\u0020next\u0020request\u0020to\u0020flush\u0020the\u0020rewrite\u0020rules",
