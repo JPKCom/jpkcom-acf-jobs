@@ -3,7 +3,7 @@
 **Plugin Name:** JPKCom ACF Jobs  
 **Plugin URI:** https://github.com/JPKCom/jpkcom-acf-jobs  
 **Description:** Job application plugin for ACF  
-**Version:** 1.5.10  
+**Version:** 1.5.11  
 **Author:** Jean Pierre Kolb <jpk@jpkc.com>  
 **Author URI:** https://www.jpkc.com/  
 **Contributors:** JPKCom  
@@ -13,7 +13,7 @@
 **Tested up to:** 7.2  
 **Requires PHP:** 8.3  
 **Network:** true  
-**Stable tag:** 1.5.10  
+**Stable tag:** 1.5.11  
 **License:** GPL-2.0-or-later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Text Domain:** jpkcom-acf-jobs  
@@ -363,6 +363,9 @@ This plugin is **network-compatible**. To install on a multisite network:
 
 
 ## Changelog
+
+### 1.5.11
+* Security: hardening for the password protection of 1.5.10. Custom code that reads a field of a revision of a protected job, company or location now gets nothing without the password either, as for the post itself. No page of this plugin is known to have shown such fields
 
 ### 1.5.10
 * Security: the password of a password-protected job now protects its fields. Until now WordPress asked for no password on the job page: description, salary, company, address, application details and the structured data for search engines were shown to everybody, the job list and the archive showed type, company and location, and a job with an external address sent visitors there. Without the password a visitor now sees the title and the password form, and in lists the title only. This also works in themes that have their own copies of the templates. Protected companies and locations hide their details in the same way. If your site has password-protected jobs, please update

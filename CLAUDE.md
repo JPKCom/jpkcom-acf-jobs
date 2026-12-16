@@ -88,6 +88,8 @@ the REST output of a page holding the shortcode (measured on 7.2).
   cron and WP-CLI. On the website editors need it too, as for post content.
 - **Hidden is an empty value of the field's type** (`[]`, `false` or `''`), because theme templates pass
   required lists straight to array functions; `false` there was a fatal error for the whole archive.
+- **Revisions (since 1.5.11):** a revision has fields of its own but no password, so
+  `jpkcom_acf_jobs_fields_hidden()` lets the post it belongs to decide.
 - `job_expiry_date` stays readable during `template_redirect`, so an expired job still goes to the archive.
 - **The form:** the plugin's `single-job.php` prints it. In a theme's own `single-job.php` the first
   `partials/job/*` after `job_closed` is replaced by it, and a template without partials gets it in
