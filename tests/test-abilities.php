@@ -1168,7 +1168,7 @@ function set_group_relation( array $mq, string $key, string $relation ): array {
 
 // Presence was the wrong question. Every callback below leaves each clause in
 // place and intact, and changes only what the clauses MEAN together — the
-// operator rather than the operand. Live baseline on /home/jpk/ddev/posts:
+// operator rather than the operand. Live baseline on the test site:
 // job_type=["FULL_TIME"] is 2 of 6 jobs; with the top-level relation flipped to
 // OR it is 6 of 6, and filters.job_type still says ["FULL_TIME"].
 $meaning_hijacks = [
@@ -1355,7 +1355,7 @@ function add_to_group( array $mq, string $key, array $clause ): array {
 // anyone thought of, so the question here is not what changed but whether what
 // runs is what the ability built.
 //
-// Every number in the labels below was measured on /home/jpk/ddev/posts (WP
+// Every number in the labels below was measured on the test site (WP
 // 7.0.2, 6 published jobs, two FULL_TIME) against the code as it stood before
 // this round, plus one seeded job expiring 2020-01-01 for the expiry cases.
 $identity_hijacks = [
@@ -2185,7 +2185,7 @@ function filters_not_carried( mixed $response, array $query ): array {
 }
 
 // 1600 is read from wp-includes/class-wp-query.php:867 on BOTH instances —
-// WP 6.9.4 at /home/jpk/ddev/test2 and WP 7.0.2 at /home/jpk/ddev/posts carry a
+// WP 6.9.4 and WP 7.0.2 on two test sites carry a
 // byte-identical guard, so there is no stricter version to take. strlen(), so the
 // unit is BYTES: a multibyte term reaches the limit in fewer characters.
 $search_limit = 1600;

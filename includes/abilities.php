@@ -1519,7 +1519,7 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_ability_query_divergence' ) )
      * false claim. So the relation is verified on the arguments that actually run,
      * and an addition anywhere else is refused by the paragraph above — an extra
      * value inside an axis OR group widened FULL_TIME from 2 jobs to 4 on
-     * /home/jpk/ddev/posts while the response still claimed FULL_TIME.
+     * the test site while the response still claimed FULL_TIME.
      *
      * A commitment is consumed once it is matched, so two committed clauses need
      * two elements to satisfy them.
