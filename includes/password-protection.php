@@ -3,10 +3,11 @@
  * Password protection for the fields of jobs, companies and locations
  *
  * WordPress protects the content and the excerpt of a post with a password.
- * Everything this plugin shows is an ACF field, and get_field() does not know
- * post passwords. So the password is checked here, where ACF formats a value
- * for display: that covers the plugin's templates, the copies of them in
- * themes, the shortcode and the redirect to job_url alike.
+ * Everything else this plugin shows is an ACF field or the featured image, and
+ * neither get_field() nor the thumbnail functions know post passwords. So the
+ * password is checked here, where ACF formats a value for display and where
+ * core looks up the image: that covers the plugin's templates, the copies of
+ * them in themes, the shortcode and the redirect to job_url alike.
  *
  * Loaded directly by the main file, not through jpkcom_acfjobs_locate_file():
  * the protection must not depend on which modules a theme replaces.
@@ -27,8 +28,8 @@ if ( ! defined( constant_name: 'ABSPATH' ) ) {
  *
  * True for a job, company or location whose password the visitor has not
  * entered. As for the post content, editors need the password on the website
- * too; in wp-admin, AJAX and REST everybody who can edit the post reads its
- * fields without it. Cron and WP-CLI always do.
+ * too; in wp-admin, AJAX, REST and XML-RPC everybody who can edit the post reads
+ * its fields without it. Cron and WP-CLI always do.
  *
  * @since 1.5.10
  *
@@ -54,7 +55,7 @@ function jpkcom_acf_jobs_fields_hidden( int $post_id ): bool {
 
     // is_admin() is also true for admin-ajax.php and admin-post.php, which
     // answer visitors who are not logged in.
-    if ( is_admin() || wp_is_serving_rest_request() ) {
+    if ( is_admin() || wp_is_serving_rest_request() || ( defined( constant_name: 'XMLRPC_REQUEST' ) && XMLRPC_REQUEST ) ) {
 
         return ! current_user_can( 'edit_post', $post_id );
 
@@ -108,6 +109,31 @@ function jpkcom_acf_jobs_hide_field_value( mixed $check, mixed $value, mixed $po
 
 }
 add_filter( 'acf/pre_format_value', 'jpkcom_acf_jobs_hide_field_value', 10, 4 );
+
+
+/**
+ * Hide the featured image of a locked job, company or location
+ *
+ * It is no ACF field, so the filter above does not reach it. Filtering the ID
+ * covers the template functions, also in a theme's own templates, and the image
+ * in core's REST and oEmbed answers. Whoever can edit the post must still
+ * get the ID in wp-admin, REST and XML-RPC: a client that reads no image and
+ * saves the post deletes the stored one.
+ *
+ * @since 1.5.12
+ *
+ * @param mixed $thumbnail_id Attachment ID, or false.
+ * @param mixed $post         Post object, post ID or null.
+ * @return mixed 0 for a hidden image, the given value otherwise.
+ */
+function jpkcom_acf_jobs_hide_thumbnail_id( mixed $thumbnail_id, mixed $post = null ): mixed {
+
+    $post = get_post( $post );
+
+    return $post instanceof WP_Post && jpkcom_acf_jobs_fields_hidden( post_id: $post->ID ) ? 0 : $thumbnail_id;
+
+}
+add_filter( 'post_thumbnail_id', 'jpkcom_acf_jobs_hide_thumbnail_id', 10, 2 );
 
 
 /**

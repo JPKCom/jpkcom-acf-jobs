@@ -192,12 +192,12 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_template_part' ) ) {
      * template hierarchy system. Useful for loading reusable template partials.
      *
      * Example usage:
-     *   jpkcom_acf_jobs_get_template_part('partials/job/company');
-     *   jpkcom_acf_jobs_get_template_part('partials/job/company', 'detailed');
+     *   jpkcom_acf_jobs_get_template_part('partials/job/job_company');
+     *   jpkcom_acf_jobs_get_template_part('partials/job/job_company', 'detailed');
      *
      * @since 1.0.0
      *
-     * @param string $slug Template slug (e.g., 'partials/job/company').
+     * @param string $slug Template slug (e.g., 'partials/job/job_company').
      * @param string $name Optional. Template name/variation (e.g., 'alternative'). Default empty.
      * @return void
      */

@@ -8,9 +8,9 @@
  * password cookie, and get_field() with ACF's short-circuit filter and its
  * value store (acf-value-functions.php, acf_get_value() and acf_format_value()).
  *
- * One process per mode, because WP_DEBUG and WP_CLI are constants: the plugin's
+ * One process per mode, because WP_DEBUG, WP_CLI and XMLRPC_REQUEST are constants: the plugin's
  * templates, the debug templates, a theme that overrides templates with older
- * copies, a theme with its own markup, and WP-CLI.
+ * copies, a theme with its own markup, WP-CLI and XML-RPC.
  *
  * Run with:
  *     php tests/test-password-protection.php
@@ -25,7 +25,7 @@ $mode = $argv[1] ?? '';
 
 if ( $mode === '' ) {
 	$failed = 0;
-	foreach ( [ 'plugin', 'debug', 'theme', 'markup', 'cli' ] as $child ) {
+	foreach ( [ 'plugin', 'debug', 'theme', 'markup', 'cli', 'xmlrpc' ] as $child ) {
 		echo "\n=== {$child} ===\n";
 		passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __FILE__ ) . ' ' . $child, $code );
 		$failed += $code === 0 ? 0 : 1;
@@ -41,6 +41,9 @@ define( 'WP_DEBUG', $mode === 'debug' );
 
 if ( $mode === 'cli' ) {
 	define( 'WP_CLI', true );
+}
+if ( $mode === 'xmlrpc' ) {
+	define( 'XMLRPC_REQUEST', true );
 }
 define( 'JPKCOM_ACFJOBS_PLUGIN_PATH', $root . '/' );
 define( 'WPMU_PLUGIN_DIR', $root . '/tests/fixtures/none' );
@@ -115,6 +118,8 @@ $GLOBALS['posts'] = [
 	7 => new WP_Post( 7, 'job_location', 'Locked location', 'right' ),
 	8 => new WP_Post( 8, 'revision', 'Locked job' ), // Of job 2. Core copies no password to a revision.
 	9 => new WP_Post( 9, 'revision', 'Open job' ),   // Of job 1.
+	10 => new WP_Post( 10, 'job_company', 'Other company', 'other' ),
+	11 => new WP_Post( 11, 'job_location', 'Other location', 'other' ),
 ];
 
 $GLOBALS['post']    = null;
@@ -156,8 +161,10 @@ function the_ID(): void {
 function get_post_type( mixed $post = null ): string|false {
 	return get_post( $post )->post_type ?? false;
 }
+// As in core: the prefix stays after the password was entered, only wp-admin has none.
 function get_the_title( mixed $post = 0 ): string {
-	return get_post( $post )->post_title ?? '';
+	$post = get_post( $post );
+	return ( $post !== null && $post->post_password !== '' && ! is_admin() ? 'Protected: ' : '' ) . ( $post->post_title ?? '' );
 }
 function the_title( string $before = '', string $after = '' ): void {
 	echo $before . get_the_title() . $after;
@@ -165,11 +172,16 @@ function the_title( string $before = '', string $after = '' ): void {
 function the_content(): void {
 	echo post_password_required() ? get_the_password_form() : 'SECRET-content';
 }
+// Every post has image 99. In core the template functions, REST and oEmbed all ask here.
+function get_post_thumbnail_id( mixed $post = null ): int|false {
+	$post = get_post( $post );
+	return $post === null ? false : (int) apply_filters( 'post_thumbnail_id', 99, $post );
+}
 function has_post_thumbnail( mixed $post = null ): bool {
-	return true;
+	return (bool) get_post_thumbnail_id( $post );
 }
 function the_post_thumbnail( mixed $size = '', mixed $attr = '' ): void {
-	echo '<img src="SECRET-image.jpg">';
+	echo has_post_thumbnail() ? '<img src="SECRET-image.jpg">' : '';
 }
 function is_admin(): bool {
 	return $GLOBALS['request']['admin'] || $GLOBALS['request']['ajax'];
@@ -221,6 +233,8 @@ $GLOBALS['meta']  = [
 	7 => [ 'job_location_street' => 'SECRET-street' ],
 	8 => $fields,
 	9 => $fields,
+	10 => [ 'job_company_url' => [ 'url' => 'https://SECRET-company.example/' ] ],
+	11 => [ 'job_location_street' => 'SECRET-street' ],
 ];
 $GLOBALS['store'] = [];
 
@@ -412,6 +426,19 @@ if ( $mode === 'cli' ) {
 	exit( $fail > 0 ? 1 : 0 );
 }
 
+if ( $mode === 'xmlrpc' ) {
+	request( [ 'editor' => true ] );
+	chk(
+		'XML-RPC: someone who can edit the job reads the fields and the image',
+		get_field( 'job_short_description', 2 ) === 'SECRET-summary' && get_post_thumbnail_id( 2 ) === 99,
+		'A client that reads no image and saves the job deletes the stored one.'
+	);
+	request();
+	chk( 'XML-RPC: anyone else does not', ! get_field( 'job_short_description', 2 ) && get_post_thumbnail_id( 2 ) === 0 );
+	printf( "\n  %d passed, %d failed\n", $pass, $fail );
+	exit( $fail > 0 ? 1 : 0 );
+}
+
 // --- Single page --------------------------------------------------------------------
 
 echo "\nSingle page\n";
@@ -439,10 +466,45 @@ chk( 'on the front end an editor needs the password too, as for post content', l
 $open     = page( 'single-job.php', [ 1 ] );
 $unlocked = page( 'single-job.php', [ 2 ], 'right' );
 chk( 'an open job shows its fields and no form', str_contains( $open, 'SECRET-summary' ) && ! str_contains( $open, 'post_password' ) );
+if ( $mode !== 'markup' ) { // That theme prints no image.
+	chk( 'an open job shows its image', str_contains( $open, 'SECRET-image' ) );
+}
 chk(
 	'the right password shows exactly what an open job shows',
-	str_replace( [ 'Locked job', 'job-2"', '"value": "2"' ], [ 'Open job', 'job-1"', '"value": "1"' ], $unlocked ) === $open
+	str_replace( [ 'Protected: Locked job', 'job-2"', '"value": "2"' ], [ 'Open job', 'job-1"', '"value": "1"' ], $unlocked ) === $open
 );
+
+// --- Companies and locations with a password of their own ---------------------------------
+
+// WordPress keeps one password per visitor. So a company or location with another
+// password than its job is never shown together with the job, and an open job has
+// no form for it. README.md tells site owners to use the same password.
+if ( $mode === 'plugin' || $mode === 'theme' ) { // The other two modes print no partials.
+	echo "\nJob and company or location, each with its own password\n";
+
+	$saved = $GLOBALS['meta'];
+	$cases = [
+		// label => [ job, company, location, password entered, details shown, forms ]
+		'open job, same-password records, nothing entered'   => [ 1, 5, 7, '', false, 0 ],
+		'open job, the records\' password entered elsewhere' => [ 1, 5, 7, 'right', true, 0 ],
+		'locked job, same password, nothing entered'         => [ 2, 5, 7, '', false, 1 ],
+		'locked job, same password, entered'                 => [ 2, 5, 7, 'right', true, 0 ],
+		'locked job, other password, job\'s entered'         => [ 2, 10, 11, 'right', false, 0 ],
+		'locked job, other password, records\' entered'      => [ 2, 10, 11, 'other', false, 1 ],
+	];
+	foreach ( $cases as $label => [ $job, $company, $location, $password, $details, $forms ] ) {
+		$GLOBALS['meta'][ $job ]['job_company']  = [ $GLOBALS['posts'][ $company ] ];
+		$GLOBALS['meta'][ $job ]['job_location'] = [ $GLOBALS['posts'][ $location ] ];
+
+		$html  = page( 'single-job.php', [ $job ], $password );
+		$shown = [ str_contains( $html, 'SECRET-company' ), str_contains( $html, 'SECRET-street' ) ];
+		chk( "{$label}: " . ( $details ? 'details shown' : 'details hidden' ), $shown === [ $details, $details ] );
+		chk( "{$label}: {$forms} form(s)", substr_count( $html, 'name="post_password"' ) === $forms );
+		chk( "{$label}: names only together with the job", str_contains( $html, $GLOBALS['posts'][ $company ]->post_title ) === ( $forms === 0 ) );
+
+		$GLOBALS['meta'] = $saved;
+	}
+}
 
 // --- Archive ---------------------------------------------------------------------------
 
@@ -483,6 +545,40 @@ request();
 chk( 'no structured data for a locked job, whoever asks', jpkcom_acf_jobs_get_schema_job_posting( post_id: 2 ) === '' );
 chk( 'structured data for an open job', str_contains( jpkcom_acf_jobs_get_schema_job_posting( post_id: 1 ), 'JobPosting' ) );
 
+$saved  = $GLOBALS['meta'];
+$schema = static function ( int $company, int $location, array $fields = [] ): array {
+	$GLOBALS['store']   = [];
+	$GLOBALS['meta'][1] = $fields + [ 'job_company' => [ $GLOBALS['posts'][ $company ] ], 'job_location' => [ $GLOBALS['posts'][ $location ] ] ] + $GLOBALS['meta'][1];
+	return (array) json_decode( jpkcom_acf_jobs_get_schema_job_posting( post_id: 1 ), true );
+};
+
+$data = $schema( 5, 7 );
+chk( 'a locked company has its plain name in the structured data', ( $data['hiringOrganization']['name'] ?? '' ) === 'Locked company', json_encode( $data['hiringOrganization'] ?? null ) );
+chk( 'a locked location gives no empty address', ! array_key_exists( 'jobLocation', $data ), json_encode( $data['jobLocation'] ?? null ) );
+chk( 'the salary is a number, not a formatted text', in_array( $data['baseSalary']['value']['value'] ?? null, [ 77777, 77777.0 ], true ), json_encode( $data['baseSalary'] ?? null ) );
+
+$home = [ 'job_work_type' => [ 'value' => 'homeoffice', 'label' => 'Home office' ] ];
+$data = $schema( 5, 7, $home );
+chk( 'home office with a locked location gives no empty list of countries', ( $data['jobLocationType'] ?? '' ) === 'TELECOMMUTE' && ! array_key_exists( 'applicantLocationRequirements', $data ) );
+
+$GLOBALS['meta'][4] = [ 'job_location_place' => 'Stuttgart', 'job_location_country' => 'DE' ];
+$data = $schema( 3, 4, $home );
+chk(
+	'an open location has its address without empty parts, and its country',
+	( $data['jobLocation'] ?? null ) === [ [ '@type' => 'Place', 'address' => [ '@type' => 'PostalAddress', 'addressLocality' => 'Stuttgart', 'addressCountry' => 'DE' ] ] ]
+		&& ( $data['applicantLocationRequirements'] ?? null ) === [ [ '@type' => 'Country', 'name' => 'DE' ] ],
+	json_encode( $data )
+);
+
+$GLOBALS['meta'][1]['job_location']          = [ $GLOBALS['posts'][7], $GLOBALS['posts'][4] ];
+$GLOBALS['meta'][1]['job_base_salary_group'] = [ 'job_salary' => '17.5', 'job_salary_currency' => 'EUR', 'job_salary_period' => 'HOUR' ];
+$GLOBALS['store']                            = [];
+$data                                        = (array) json_decode( jpkcom_acf_jobs_get_schema_job_posting( post_id: 1 ), true );
+chk( 'an open location next to a locked one stays, as a list', array_is_list( $data['jobLocation'] ?? [ 'x' => 0 ] ) && count( $data['jobLocation'] ) === 1 );
+chk( 'a salary with cents keeps its decimal point', ( $data['baseSalary']['value']['value'] ?? null ) === 17.5 );
+$GLOBALS['meta'] = $saved;
+
+request();
 $GLOBALS['post'] = $GLOBALS['posts'][2];
 ob_start();
 jpkcom_render_acf_fields();
@@ -541,13 +637,21 @@ chk(
 	'Hiding it loses data: add_row(), acf_form() and two-way relations save what they read.'
 );
 
+request();
+chk( 'the image of a locked job is hidden, by ID and by object', get_post_thumbnail_id( 2 ) === 0 && get_post_thumbnail_id( $GLOBALS['posts'][2] ) === 0 );
+chk( 'so is the image of a locked company', get_post_thumbnail_id( 5 ) === 0 );
+chk( 'an open job and other post types keep their image', get_post_thumbnail_id( 1 ) === 99 && get_post_thumbnail_id( 6 ) === 99 );
+chk( 'a filter call without a post changes nothing', apply_filters( 'post_thumbnail_id', 99 ) === 99 && apply_filters( 'post_thumbnail_id', false, null ) === false );
+request( [], 'right' );
+chk( 'the right password shows the image', get_post_thumbnail_id( 2 ) === 99 );
+
 $read = static fn(): mixed => get_field( 'job_short_description', 2 );
 
 foreach ( [ 'admin' => 'wp-admin', 'ajax' => 'AJAX', 'rest' => 'REST' ] as $flag => $where ) {
 	request( [ $flag => true, 'editor' => true ] );
-	chk( "{$where}: someone who can edit the job reads the fields", $read() === 'SECRET-summary' );
+	chk( "{$where}: someone who can edit the job reads the fields and the image", $read() === 'SECRET-summary' && get_post_thumbnail_id( 2 ) === 99 );
 	request( [ $flag => true ] );
-	chk( "{$where}: anyone else does not", ! $read() );
+	chk( "{$where}: anyone else does not", ! $read() && get_post_thumbnail_id( 2 ) === 0 );
 }
 request( [ 'cron' => true ] );
 chk( 'cron reads the fields', $read() === 'SECRET-summary' );

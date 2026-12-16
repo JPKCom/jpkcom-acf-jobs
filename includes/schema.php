@@ -120,7 +120,8 @@ function jpkcom_acf_jobs_get_schema_job_posting( ?int $post_id = null ): string 
         $first_company = $companies[0];
         $company_data = [
             '@type' => 'Organization',
-            'name'  => get_the_title( $first_company->ID ),
+            // The stored title: get_the_title() puts "Protected:" in front of it.
+            'name'  => wp_strip_all_tags( $first_company->post_title ),
         ];
 
         $logo = get_field( 'job_company_logo', $first_company->ID );
@@ -158,22 +159,33 @@ function jpkcom_acf_jobs_get_schema_job_posting( ?int $post_id = null ): string 
 
         }
 
-        $schema['jobLocation'] = [];
+        $places = [];
 
         foreach ( $locations as $location ) {
 
-            $location_array = [
-                '@type' => 'Place',
-                'address' => [
-                    '@type'           => 'PostalAddress',
-                    'streetAddress'   => get_field( 'job_location_street', $location->ID ) ?: '',
-                    'postalCode'      => get_field( 'job_location_zip', $location->ID ) ?: '',
-                    'addressLocality' => get_field( 'job_location_place', $location->ID ) ?: '',
-                    'addressRegion'   => get_field( 'job_location_region', $location->ID ) ?: '',
-                    'addressCountry'  => get_field( 'job_location_country', $location->ID ) ?: '',
-                ]
-            ];
-            $schema['jobLocation'][] = $location_array;
+            $address = array_filter( array: [
+                'streetAddress'   => get_field( 'job_location_street', $location->ID ) ?: '',
+                'postalCode'      => get_field( 'job_location_zip', $location->ID ) ?: '',
+                'addressLocality' => get_field( 'job_location_place', $location->ID ) ?: '',
+                'addressRegion'   => get_field( 'job_location_region', $location->ID ) ?: '',
+                'addressCountry'  => get_field( 'job_location_country', $location->ID ) ?: '',
+            ] );
+
+            // The address of a password-protected location is hidden.
+            if ( $address !== [] ) {
+
+                $places[] = [
+                    '@type'   => 'Place',
+                    'address' => [ '@type' => 'PostalAddress' ] + $address,
+                ];
+
+            }
+
+        }
+
+        if ( $places !== [] ) {
+
+            $schema['jobLocation'] = $places;
 
         }
 
@@ -198,8 +210,6 @@ function jpkcom_acf_jobs_get_schema_job_posting( ?int $post_id = null ): string 
                     $locations = [ $locations ];
 
                 }
-
-                $schema['applicantLocationRequirements'] = [];
 
                 foreach ( $locations as $location ) {
 
@@ -246,7 +256,8 @@ function jpkcom_acf_jobs_get_schema_job_posting( ?int $post_id = null ): string 
                 'currency' => strtoupper( string: $currency ),
                 'value' => [
                     '@type' => 'QuantitativeValue',
-                    'value' => number_format( num: $amount_float, decimals: 2, decimal_separator: ',', thousands_separator: '.'),
+                    // A number: schema.org wants a decimal point and no thousands separators.
+                    'value' => $amount_float,
                     'unitText' => $period ?: 'YEAR',
                 ],
             ];

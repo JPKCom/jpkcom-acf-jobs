@@ -70,7 +70,8 @@ the permalinks were saved by hand. Not new in 7.2.
 ### Password-protected jobs, companies and locations (since 1.5.10)
 
 ACF's `get_field()` does not know post passwords (only ACF's own shortcode, block bindings and REST
-code check them), and everything this plugin shows is an ACF field. Up to 1.5.9 a protected job
+code check them), nor do core's thumbnail functions, and apart from title, date and attribute terms everything
+this plugin shows is an ACF field or the featured image. Up to 1.5.9 a protected job
 therefore printed all its fields and its JSON-LD to everybody, showed no password form, sent visitors
 to `job_url`, and listed type, company and location in the archive, in `[jpkcom_acf_jobs_list]` and in
 the REST output of a page holding the shortcode (measured on 7.2).
@@ -82,9 +83,19 @@ the REST output of a page holding the shortcode (measured on 7.2).
 - **Never hide in `acf/pre_load_value`.** ACF reads the unformatted value in order to write it back:
   the old rows in `add_row()`, the other side of a two-way relation, the inputs of `acf_form()`. A
   first version hid it there, and `add_row()` on a locked job deleted the other rows (measured).
-- **Therefore not covered:** `get_field( $name, $id, false )`, `get_row()`, `get_post_meta()` and the
-  inputs of `acf_form()`. A public template using them has to check `post_password_required()` itself.
-- **Who reads without the password:** in wp-admin, AJAX, admin-post and REST whoever can `edit_post`;
+- **Therefore not covered:** every unformatted read (`get_field()`, `get_sub_field()` or `get_field_object()`
+  with `false`, `get_row()`, `get_post_meta()`), the number of rows and the layout names of `have_rows()`,
+  the inputs of `acf_form()`, `get_the_terms()`, and a value stored without ACF's reference row (`_fieldname`,
+  e.g. an import of plain post meta): `get_field()` finds no field then and returns the raw value without calling
+  `acf/pre_format_value`. A public template using them has to check `post_password_required()` itself.
+- **The featured image (since 1.5.12)** is no ACF field: `jpkcom_acf_jobs_hide_thumbnail_id()` hides it on
+  core's `post_thumbnail_id`. Up to 1.5.11 only the plugin's own templates checked it, so theme copies from
+  before 1.5.10, REST (`featured_media`) and the oEmbed thumbnail still gave it away. Whoever can edit must get
+  the ID in wp-admin, REST and XML-RPC: `wp.getPost` without it and `wp.editPost` with an empty value deletes the
+  stored image. Core's REST parameter `?password=` does not unlock it: the posts controller removes its
+  `post_password_required` filter before it reads `featured_media` (7.2). Accepted, it fails closed. Not covered:
+  the file itself and core's `/wp/v2/media`, which lists the attachments of a locked post to everybody.
+- **Who reads without the password:** in wp-admin, AJAX, admin-post, REST and XML-RPC (since 1.5.12) whoever can `edit_post`;
   cron and WP-CLI. On the website editors need it too, as for post content.
 - **Hidden is an empty value of the field's type** (`[]`, `false` or `''`), because theme templates pass
   required lists straight to array functions; `false` there was a fatal error for the whole archive.
@@ -92,12 +103,28 @@ the REST output of a page holding the shortcode (measured on 7.2).
   `jpkcom_acf_jobs_fields_hidden()` lets the post it belongs to decide.
 - `job_expiry_date` stays readable during `template_redirect`, so an expired job still goes to the archive.
 - **The form:** the plugin's `single-job.php` prints it. In a theme's own `single-job.php` the first
-  `partials/job/*` after `job_closed` is replaced by it, and a template without partials gets it in
-  `wp_footer` (`jpkcom_acf_jobs_password_form_fallback()`); otherwise nobody could enter the password.
-- The title, the date and the attribute terms in core's REST output stay visible, as WordPress does it.
+  `partials/job/*` other than `job_closed` loaded with `jpkcom_acf_jobs_get_template_part()` is replaced by it;
+  without such a partial it comes in `wp_footer` (`jpkcom_acf_jobs_password_form_fallback()`). Otherwise nobody
+  could enter the password. Single jobs only: company and location pages get it from `the_content()`, and only
+  editors reach them.
+- **Companies and locations need the job's password, by design.** Core has one `wp-postpass_` cookie per site and
+  compares it with the password of each post, so two different passwords are never unlocked together, and an open
+  job has no form for a locked company or location. Do not add one automatically: in a theme that does not show
+  the company, the form would publish its name, and every open job ad would get a password prompt. Do not let a
+  company follow the job's password either (an open job would show it to everybody), and keep the redirect of the
+  single pages.
+- **Known limit, as in core:** `WP::send_headers()` sends no-cache headers only when the queried post has a
+  password. An open job, the archive or a list can show unlocked details to a visitor who holds the cookie,
+  without those headers. This matters only with a cache that stores HTML and ignores that cookie.
+- The title, the date and the attribute terms in core's REST output stay visible, as WordPress does it, and so
+  does the title of a protected company or location on an open job (with core's "Protected:" prefix).
+- **JSON-LD of an open job with a locked company or location (since 1.5.12):** the name comes from `post_title`,
+  because `get_the_title()` adds that prefix, and a place without any readable address value is left out.
+- The shortcode queries stored meta, so a protected job still matches `type`, `company` and `location`, and a
+  filtered list reveals the value. `jpkcom_acf_jobs_list_query_args` can set `has_password => false`.
 - Not overridable (a plain `require_once`): the protection must not depend on which modules a theme replaces.
 - Tests: `tests/test-password-protection.php` renders the real templates in one process per mode (plugin,
-  debug templates, two themes in `tests/fixtures/`, WP-CLI). Red against 1.5.9.
+  debug templates, two themes in `tests/fixtures/`, WP-CLI, XML-RPC). Red against 1.5.9.
 
 ### Template System
 
@@ -460,7 +487,7 @@ Both of these are enforced by `tests/test-conventions.php`, which CI runs on eve
 
 ### Verified as sound (do not "fix")
 
-- **JSON-LD output** (`schema.php:306`) uses `JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE`. That combination is deliberate: `JSON_HEX_TAG` escapes `<` to `<` so a `</script>` in any field cannot break out, while unescaped slashes keep schema URLs readable. `single-job.php:135` adds a redundant `str_replace( '</', '<\/' )` on top — harmless, and a no-op given the hex escaping.
+- **JSON-LD output** (`schema.php:317`) uses `JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE`. That combination is deliberate: `JSON_HEX_TAG` escapes `<` to `<` so a `</script>` in any field cannot break out, while unescaped slashes keep schema URLs readable. `single-job.php:135` adds a redundant `str_replace( '</', '<\/' )` on top — harmless, and a no-op given the hex escaping.
 - **External redirects** in `redirects.php` use `wp_redirect()` rather than `wp_safe_redirect()` on purpose: a job may point at an external application URL, and the archive-disabled redirect target is an admin-set option sanitised with `esc_url_raw()`.
 - Template partials that `echo` a `*_url_HTML_*` variable are safe — the URL itself went through `esc_url()` before concatenation and the surrounding fragments are literals.
 
