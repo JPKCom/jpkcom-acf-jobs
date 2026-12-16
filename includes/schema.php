@@ -51,6 +51,14 @@ function jpkcom_acf_jobs_get_schema_job_posting( ?int $post_id = null ): string 
 
     }
 
+    // Without the password there is nothing to describe, and the password form
+    // is no job posting.
+    if ( post_password_required( $post_id ) ) {
+
+        return '';
+
+    }
+
     $schema = [
         '@context'  => 'https://schema.org',
         '@type'     => 'JobPosting',

@@ -147,7 +147,7 @@ chk( 'an already formatted date survives', jpkcom_acf_jobs_normalise_date( '2025
 chk(
 	'an unparseable date is null, not a fatal',
 	jpkcom_acf_jobs_normalise_date( 'n/a' ) === null,
-	'schema.php:71 does date( "Y-m-d", strtotime( $x ) ). Under strict_types strtotime() '
+	'schema.php:79 does date( "Y-m-d", strtotime( $x ) ). Under strict_types strtotime() '
 	. 'returning false makes date() throw a TypeError, which on the WP 6.9 floor is an '
 	. 'uncaught fatal inside an ability callback.'
 );

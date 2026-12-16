@@ -44,6 +44,16 @@ get_header();
 
             </div>
 
+            <?php if ( post_password_required() ) : ?>
+
+            <div class="p-4 mb-4 rounded text-bg-light">
+
+                <?php echo get_the_password_form(); ?>
+
+            </div>
+
+            <?php else : ?>
+
             <div class="row gx-md-4">
 
                 <div class="col-md-7 d-flex flex-column mb-4">
@@ -97,6 +107,8 @@ get_header();
                 </div>
 
             </div>
+
+            <?php endif; ?>
 
             <div class="row mt-4">
 

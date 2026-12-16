@@ -3,7 +3,7 @@
 Plugin Name: JPKCom ACF Jobs
 Plugin URI: https://github.com/JPKCom/jpkcom-acf-jobs
 Description: Job application plugin for ACF
-Version: 1.5.9
+Version: 1.5.10
 Author: Jean Pierre Kolb <jpk@jpkc.com>
 Author URI: https://www.jpkc.com/
 Contributors: JPKCom
@@ -13,7 +13,7 @@ Requires at least: 7.0
 Tested up to: 7.2
 Requires PHP: 8.3
 Network: true
-Stable tag: 1.5.9
+Stable tag: 1.5.10
 License: GPL-2.0-or-later
 License URI: https://www.gnu.org/licenses/gpl-2.0.html
 Text Domain: jpkcom-acf-jobs
@@ -33,7 +33,7 @@ if ( ! defined( constant_name: 'WPINC' ) ) {
  * @since 1.0.0
  */
 if ( ! defined( 'JPKCOM_ACFJOBS_VERSION' ) ) {
-	define( 'JPKCOM_ACFJOBS_VERSION', '1.5.9' );
+	define( 'JPKCOM_ACFJOBS_VERSION', '1.5.10' );
 }
 
 if ( ! defined( 'JPKCOM_ACFJOBS_BASENAME' ) ) {
@@ -143,6 +143,16 @@ function jpkcom_acfjobs_locate_file( string $filename ): ?string {
     return null;
 
 }
+
+
+/**
+ * Load the password protection of the job fields
+ *
+ * Not overridable: the protection must not depend on which modules a theme replaces.
+ *
+ * @since 1.5.10
+ */
+require_once JPKCOM_ACFJOBS_PLUGIN_PATH . 'includes/password-protection.php';
 
 
 /**

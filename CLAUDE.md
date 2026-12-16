@@ -67,6 +67,36 @@ the permalinks were saved by hand. Not new in 7.2.
   with WP-CLI 3.0.1 and 2.12: deactivate → 0 rules, 404; activate → 0 rules; first request → 200 and
   the rules are back.
 
+### Password-protected jobs, companies and locations (since 1.5.10)
+
+ACF's `get_field()` does not know post passwords (only ACF's own shortcode, block bindings and REST
+code check them), and everything this plugin shows is an ACF field. Up to 1.5.9 a protected job
+therefore printed all its fields and its JSON-LD to everybody, showed no password form, sent visitors
+to `job_url`, and listed type, company and location in the archive, in `[jpkcom_acf_jobs_list]` and in
+the REST output of a page holding the shortcode (measured on 7.2).
+
+- **The check sits where ACF formats a value for display**: `jpkcom_acf_jobs_hide_field_value()` on
+  `acf/pre_format_value` in `includes/password-protection.php`. That covers themes' own copies of the
+  templates and of `redirects.php` as well, which a check in the plugin's files would not. It runs
+  before ACF's store of formatted values, so a value read earlier does not come back.
+- **Never hide in `acf/pre_load_value`.** ACF reads the unformatted value in order to write it back:
+  the old rows in `add_row()`, the other side of a two-way relation, the inputs of `acf_form()`. A
+  first version hid it there, and `add_row()` on a locked job deleted the other rows (measured).
+- **Therefore not covered:** `get_field( $name, $id, false )`, `get_row()`, `get_post_meta()` and the
+  inputs of `acf_form()`. A public template using them has to check `post_password_required()` itself.
+- **Who reads without the password:** in wp-admin, AJAX, admin-post and REST whoever can `edit_post`;
+  cron and WP-CLI. On the website editors need it too, as for post content.
+- **Hidden is an empty value of the field's type** (`[]`, `false` or `''`), because theme templates pass
+  required lists straight to array functions; `false` there was a fatal error for the whole archive.
+- `job_expiry_date` stays readable during `template_redirect`, so an expired job still goes to the archive.
+- **The form:** the plugin's `single-job.php` prints it. In a theme's own `single-job.php` the first
+  `partials/job/*` after `job_closed` is replaced by it, and a template without partials gets it in
+  `wp_footer` (`jpkcom_acf_jobs_password_form_fallback()`); otherwise nobody could enter the password.
+- The title, the date and the attribute terms in core's REST output stay visible, as WordPress does it.
+- Not overridable (a plain `require_once`): the protection must not depend on which modules a theme replaces.
+- Tests: `tests/test-password-protection.php` renders the real templates in one process per mode (plugin,
+  debug templates, two themes in `tests/fixtures/`, WP-CLI). Red against 1.5.9.
+
 ### Template System
 
 Templates in `templates/` directory with debug versions in `debug-templates/` (loaded when `WP_DEBUG` is true).
@@ -428,7 +458,7 @@ Both of these are enforced by `tests/test-conventions.php`, which CI runs on eve
 
 ### Verified as sound (do not "fix")
 
-- **JSON-LD output** (`schema.php:296`) uses `JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE`. That combination is deliberate: `JSON_HEX_TAG` escapes `<` to `<` so a `</script>` in any field cannot break out, while unescaped slashes keep schema URLs readable. `single-job.php:123` adds a redundant `str_replace( '</', '<\/' )` on top — harmless, and a no-op given the hex escaping.
+- **JSON-LD output** (`schema.php:306`) uses `JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE`. That combination is deliberate: `JSON_HEX_TAG` escapes `<` to `<` so a `</script>` in any field cannot break out, while unescaped slashes keep schema URLs readable. `single-job.php:135` adds a redundant `str_replace( '</', '<\/' )` on top — harmless, and a no-op given the hex escaping.
 - **External redirects** in `redirects.php` use `wp_redirect()` rather than `wp_safe_redirect()` on purpose: a job may point at an external application URL, and the archive-disabled redirect target is an admin-set option sanitised with `esc_url_raw()`.
 - Template partials that `echo` a `*_url_HTML_*` variable are safe — the URL itself went through `esc_url()` before concatenation and the surrounding fragments are literals.
 
@@ -574,7 +604,7 @@ subscriber that password in plaintext. And `job_company_jobs` / `job_location_jo
 back-references to every linked job regardless of status, so a generic read of a related record
 bypasses the entire visibility rule.
 
-**5. Never write `date( 'Y-m-d', strtotime( $x ) )`.** That is `schema.php:71`, and under
+**5. Never write `date( 'Y-m-d', strtotime( $x ) )`.** That is `schema.php:79`, and under
 `strict_types` a `false` from `strtotime()` makes `date()` throw a `TypeError` — an uncaught fatal on
 the pre-7.0 floor this plugin used to declare, and a 500 on the 7.0 floor it declares now.
 `jpkcom_acf_jobs_normalise_date()` uses `DateTimeImmutable::createFromFormat()`

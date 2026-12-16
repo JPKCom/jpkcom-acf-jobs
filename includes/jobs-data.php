@@ -309,7 +309,7 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_normalise_date' ) ) {
      * Anything else yields null rather than a guess.
      *
      * Deliberately not written as date( 'Y-m-d', strtotime( $raw ) ), the form used in
-     * includes/schema.php:71: under strict_types a false from strtotime() makes date()
+     * includes/schema.php:79: under strict_types a false from strtotime() makes date()
      * throw a TypeError, and on the WP 6.9 floor a Throwable out of an ability callback
      * is an uncaught fatal.
      *

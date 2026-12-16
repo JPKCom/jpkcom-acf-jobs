@@ -19,7 +19,7 @@ if ( have_posts() ) :
         <div class="col-md-8 offset-md-2">
             <h1 class="display-4 mb-3"><?php the_title(); ?></h1>
 
-            <?php if ( has_post_thumbnail() ): ?>
+            <?php if ( has_post_thumbnail() && ! post_password_required() ): ?>
                 <div class="mb-4">
                     <?php the_post_thumbnail('large', ['class'=>'img-fluid rounded']); ?>
                 </div>

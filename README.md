@@ -3,7 +3,7 @@
 **Plugin Name:** JPKCom ACF Jobs  
 **Plugin URI:** https://github.com/JPKCom/jpkcom-acf-jobs  
 **Description:** Job application plugin for ACF  
-**Version:** 1.5.9  
+**Version:** 1.5.10  
 **Author:** Jean Pierre Kolb <jpk@jpkc.com>  
 **Author URI:** https://www.jpkc.com/  
 **Contributors:** JPKCom  
@@ -13,7 +13,7 @@
 **Tested up to:** 7.2  
 **Requires PHP:** 8.3  
 **Network:** true  
-**Stable tag:** 1.5.9  
+**Stable tag:** 1.5.10  
 **License:** GPL-2.0-or-later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Text Domain:** jpkcom-acf-jobs  
@@ -363,6 +363,10 @@ This plugin is **network-compatible**. To install on a multisite network:
 
 
 ## Changelog
+
+### 1.5.10
+* Security: the password of a password-protected job now protects its fields. Until now WordPress asked for no password on the job page: description, salary, company, address, application details and the structured data for search engines were shown to everybody, the job list and the archive showed type, company and location, and a job with an external address sent visitors there. Without the password a visitor now sees the title and the password form, and in lists the title only. This also works in themes that have their own copies of the templates. Protected companies and locations hide their details in the same way. If your site has password-protected jobs, please update
+* Changed: on the website editors and administrators need the password of a protected job too, as for every other WordPress post. Nothing changes in the WordPress admin area
 
 ### 1.5.9
 * Fixed: after activating the plugin the job pages (single jobs, the archive, locations and companies) answered 404 until the permalinks were saved by hand: nothing rebuilt the rewrite rules once the post types were registered (measured on WordPress 7.2-RC6 with WP-CLI 2.12 and 3.0.1; not new in 7.2). The activation now has them rebuilt once on the next request, when every post type and taxonomy is registered, and the deactivation removes the plugin's post types and taxonomies before rebuilding, so their rules no longer stay behind. Requests that arrive in parallel right after the activation get the new rules too: they each rebuild them until the first request has written them, and a WordPress quirk that left such a request on the old rules (its option cache is not refreshed when another request has just written the same rules) is handled. Measured: 31 of 40 parallel first requests answered 404 without this, 0 of 40 with it

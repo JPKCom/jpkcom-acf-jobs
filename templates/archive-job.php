@@ -26,7 +26,7 @@ get_header();
 
                     <div class="row g-0">
 
-                        <?php if ( has_post_thumbnail() ) : ?>
+                        <?php if ( has_post_thumbnail() && ! post_password_required() ) : ?>
                             <div class="col-lg-6 col-xl-5 col-xxl-4">
                             <a href="<?php the_permalink(); ?>">
                                 <?php the_post_thumbnail( 'jpkcom-acf-job-16x9', array( 'class' => 'jpkcom-acf-job--16x9 card-img-lg-start' ) ); ?>
@@ -74,11 +74,13 @@ get_header();
 
                                 <?php jpkcom_acf_jobs_get_template_part( slug: 'partials/job/job_closed' ); ?>
 
+                                <?php if ( ! post_password_required() ) : ?>
                                 <p class="card-text">
                                     <a class="text-body text-decoration-none" href="<?php the_permalink(); ?>">
                                         <?php echo wp_kses_post( get_field( 'job_short_description' ) ); ?>
                                     </a>
                                 </p>
+                                <?php endif; ?>
 
                             </div>
 

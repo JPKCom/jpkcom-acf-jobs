@@ -36,7 +36,7 @@ if ( ! function_exists( function: 'jpkcom_render_acf_fields' ) ) {
     function jpkcom_render_acf_fields( string $post_type = '' ): void {
 
         global $post;
-        if ( ! $post ) return;
+        if ( ! $post || post_password_required( $post ) ) return;
 
         $post_type = $post_type ?: get_post_type( $post );
         $fields = get_fields( $post->ID );

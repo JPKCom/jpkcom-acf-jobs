@@ -203,6 +203,21 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_template_part' ) ) {
      */
     function jpkcom_acf_jobs_get_template_part( string $slug, string $name = '' ): void {
 
+        // A job behind a password: its partials would only print empty labels. In
+        // their place the single page shows the password form, also in a theme's
+        // own single-job.php. Not for job_closed, which sits in the page header.
+        if ( str_starts_with( haystack: $slug, needle: 'partials/job/' ) && post_password_required() ) {
+
+            if ( $slug !== 'partials/job/job_closed' ) {
+
+                jpkcom_acf_jobs_password_form_fallback();
+
+            }
+
+            return;
+
+        }
+
         $template_name = $slug . ( $name ? '-' . $name : '' ) . '.php';
         $template_path = jpkcom_acf_jobs_locate_template( template_name: $template_name );
 
