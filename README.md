@@ -3,7 +3,7 @@
 **Plugin Name:** JPKCom ACF Jobs  
 **Plugin URI:** https://github.com/JPKCom/jpkcom-acf-jobs  
 **Description:** Job application plugin for ACF  
-**Version:** 1.5.11  
+**Version:** 1.5.12  
 **Author:** Jean Pierre Kolb <jpk@jpkc.com>  
 **Author URI:** https://www.jpkc.com/  
 **Contributors:** JPKCom  
@@ -13,7 +13,7 @@
 **Tested up to:** 7.2  
 **Requires PHP:** 8.3  
 **Network:** true  
-**Stable tag:** 1.5.11  
+**Stable tag:** 1.5.12  
 **License:** GPL-2.0-or-later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Text Domain:** jpkcom-acf-jobs  
@@ -71,10 +71,11 @@ The documentation includes detailed information about all functions, classes, ho
 ### Get Template Parts
 
 ```php
-// Native WordPress:
-get_template_part( 'jpkcom-acf-jobs/partials/job/company' );
-// Plugin:
-jpkcom_acf_jobs_get_template_part( 'partials/job/company' );
+// Plugin: your theme's copy, the mu-plugin override or the plugin's own file. Use this one.
+jpkcom_acf_jobs_get_template_part( 'partials/job/job_company' );
+// Native WordPress: finds only a copy in your theme, and does not replace it with the
+// password form on a password-protected job.
+get_template_part( 'jpkcom-acf-jobs/partials/job/job_company' );
 ```
 
 ### Shortcodes
@@ -101,6 +102,45 @@ All shortcode attributes are optional.
 jpkcom_render_acf_fields();
 ```
 
+Prints nothing while the post is password-protected and the visitor has not entered the password.
+
+### Password-protected jobs, companies and locations (since 1.5.10)
+
+Set a password in the WordPress editor and the plugin hides the fields and the featured image of that job,
+company or location until the visitor has entered it.
+
+- **Job page:** title, date and the password form. No structured data and no redirect to an external job
+  address. An expired job still redirects to the archive.
+- **`/jobs/` archive and `[jpkcom_acf_jobs_list]`:** title and date only.
+- **Protected company or location on an open job:** the title stays visible with WordPress' "Protected:"
+  prefix; logo, website and address are hidden. The structured data names the company, but has no logo and no
+  address. The job page shows no password form, so visitors cannot unlock these details there. If applicants
+  should see them, remove the password from the company or location.
+- **One password for what belongs together:** WordPress remembers only the last password a visitor entered, and
+  visitors cannot open the page of a company or location to enter one. Give a job and its companies and
+  locations the same password; the form on the job page then unlocks all of them. If several protected jobs
+  share a company or location, all of these jobs need that same password.
+- **Still visible:** title, address (URL) and date, the job attributes in WordPress' REST API
+  (`/wp-json/wp/v2/jobs`), and uploaded files, including the featured image: their address opens them without a
+  password, and WordPress' REST API lists them for everybody (`/wp-json/wp/v2/media`). A list filtered by `type`,
+  `company` or `location` also contains the protected jobs that match, so it reveals that value.
+- **No password needed:** in the admin area, in AJAX, REST and XML-RPC requests for users who can edit the
+  entry (on the website they need it too), and for WP-CLI and cron.
+- **REST API with `?password=…`:** this parameter opens only what WordPress itself protects, the content and the
+  excerpt. `featured_media` stays `0`; it is filled for visitors with the `wp-postpass_…` cookie and for users
+  who can edit the entry.
+- **Page caches** must skip visitors with the `wp-postpass_…` cookie, also on the archive and on pages with the
+  shortcode. Otherwise an unlocked page can be stored and shown to everybody.
+
+To leave protected jobs out of the shortcode lists:
+
+```php
+add_filter( 'jpkcom_acf_jobs_list_query_args', static function ( $args ) {
+    $args['has_password'] = false;
+    return $args;
+} );
+```
+
 ### Abilities API (since 1.4.0)
 
 The plugin registers three **read-only** WordPress Abilities, so AI assistants, MCP clients and REST
@@ -115,20 +155,24 @@ Who can use them, and what they see:
 
 - Access requires a **logged-in user** with the `read` capability — that includes subscribers. Anonymous
   requests are rejected.
-- Only **published** jobs are ever returned, and only those your site's own listing shows. The abilities
-  apply exactly the same visibility rule as the `/jobs/` archive and the `[jpkcom_acf_jobs_list]`
-  shortcode.
+- Only **published** jobs without a password are ever returned. `query-jobs` and `list-filters` otherwise
+  apply the same visibility rule as the `/jobs/` archive and the `[jpkcom_acf_jobs_list]` shortcode.
+  `get-job` also answers for a published job that no listing shows, for example an expired one, and says so
+  with `listed: false` and the reason.
 - Detailed fields — salary, postal address, application details, the full job description — are returned
   **only for jobs whose detail page a visitor could actually open**. A job that redirects to an external
   application URL and an expired job have no public detail page, so those fields are withheld and the
   reason is stated in the response.
 - A **password-protected** job is a different case and is not covered by the point above: it is not
-  trimmed, it is not returned at all. `query-jobs` omits it from the results, `list-filters` does not
-  count it when building the filter vocabulary, and `get-job` answers for it with the same message and
-  the same 404 it gives an ID that names nothing — deliberately identical, so that the abilities cannot
-  be used to work out which post IDs the site holds. Note that the `/jobs/` archive and the
-  `[jpkcom_acf_jobs_list]` shortcode *do* list such a job, in WordPress' usual protected form, so this
-  is the one place where the abilities are narrower than the site's own listing.
+  trimmed, it is not returned at all, not even to editors or after the password has been entered.
+  `query-jobs` omits it from the results, `list-filters` does not count it when building the filter
+  vocabulary, and `get-job` answers for it with the same message and the same 404 it gives an ID that
+  names nothing — deliberately identical, so that the abilities cannot be used to work out which post IDs
+  the site holds.
+- A **password-protected company or location** is left out too, from the filter list and from the
+  `companies` and `locations` of every job that uses it, without a note in the response.
+- In both cases the website shows more: the `/jobs/` archive, the `[jpkcom_acf_jobs_list]` shortcode and
+  the job page still print the title, in WordPress' usual protected form.
 - Note that WordPress lists the abilities themselves — their names, descriptions and parameter
   definitions — to any logged-in user. That is core behaviour, not a setting of this plugin.
 
@@ -180,6 +224,12 @@ Use `WP_Query` with `post_type => 'job'` to build custom job displays.
 
 The plugin automatically generates JobPosting structured data (JSON-LD) for each job post. This markup is recognized by Google for Jobs and other search engines, improving visibility and displaying rich snippets in search results. No configuration needed - it works out of the box!
 
+The exception is a password-protected job: it has no structured data until the password has been entered, so search engines do not see any.
+
+### How do I protect a job with a password?
+
+Set the visibility of the job to "Password protected" in the WordPress editor. Visitors then see the title, the date and the password form. If its company or location should be protected as well, give them **the same password as the job**; with different passwords visitors can never unlock both together. Details: [Password-protected jobs, companies and locations](#password-protected-jobs-companies-and-locations-since-1510).
+
 ### Is this plugin compatible with WPML?
 
 Yes! The plugin includes full WPML support via `wpml-config.xml`. Jobs, locations, companies, and taxonomies can all be translated. Fields are configured with appropriate translation strategies (translate, copy, or copy-once) for optimal multilingual workflow.
@@ -196,6 +246,20 @@ Copy templates to `your-theme/jpkcom-acf-jobs/` (works if no child theme is acti
 
 **Option 3: MU-Plugin Override**
 Copy templates to `mu-plugins/jpkcom-acf-jobs-overrides/templates/` for site-wide customization.
+
+**Password-protected jobs in your own templates**
+
+- `get_field()`, `the_field()`, `get_sub_field()`, `get_fields()` and the featured image are empty for a locked
+  job. You do not have to change anything for them.
+- **Not** covered: `get_field( $name, $id, false )`, `get_sub_field( $name, false )`, `get_row()`,
+  `get_post_meta()` and `get_the_terms()`; `have_rows()` still runs once per row. Check
+  `post_password_required()` yourself before you use them.
+- Also not covered: values stored without ACF's field reference (the hidden `_fieldname` entry), for example by an
+  import that writes only plain post meta. ACF returns them unformatted. Save such a job, company or location once
+  in the editor, or check `post_password_required()`.
+- `jpkcom_acf_jobs_get_template_part()` prints the password form in place of the first `partials/job/…`
+  template other than `job_closed`. A `single-job.php` without these partials gets the form in the footer, so the
+  theme has to call `wp_footer()`; to place it yourself, use `echo get_the_password_form();`.
 
 ### How to overwrite functional libraries?
 
@@ -363,6 +427,13 @@ This plugin is **network-compatible**. To install on a multisite network:
 
 
 ## Changelog
+
+### 1.5.12
+* Security: the featured image of a password-protected job, company or location is now hidden until the password is entered, like its fields. Until now only the plugin's own templates left it out. Themes with their own copies of the templates from before 1.5.10 still showed it, and the entry's own answer in WordPress' REST API and the preview for embeds still named it. The image file itself is not protected: its address opens it without a password, and the media list of WordPress' REST API still shows it, as for every uploaded file
+* Fixed: the salary in the structured data for search engines is now a plain number (`52000` or `17.5`). It was written in German notation (`52.000,00`), which schema.org does not allow
+* Fixed: the structured data of an open job with a password-protected company or location called the company "Protected: …" and contained an address with empty values. Now the company has its plain name, and a location without a readable address is left out. Empty parts of an address are no longer written for any job
+* Changed: over XML-RPC, users who can edit a password-protected job, company or location now read its fields and its image without the password, as in the WordPress admin area and over REST
+* Docs: how password protection works for jobs, companies and locations, why they need the same password, and what to check in your own templates; corrected the description of the Abilities API and the template part examples
 
 ### 1.5.11
 * Security: hardening for the password protection of 1.5.10. Custom code that reads a field of a revision of a protected job, company or location now gets nothing without the password either, as for the post itself. No page of this plugin is known to have shown such fields

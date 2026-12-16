@@ -68,10 +68,11 @@ href="https://jpkcom.github.io/jpkcom-acf-jobs/docs/">https://jpkcom.github.io/j
 classes, hooks, and filters available in the plugin.</p>
 <h3 id="get-template-parts">Get Template Parts</h3>
 <div class="sourceCode" id="cb1"><pre
-class="sourceCode php"><code class="sourceCode php"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Native WordPress:</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>get_template_part( <span class="st">&#39;jpkcom-acf-jobs/partials/job/company&#39;</span> )<span class="ot">;</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Plugin:</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>jpkcom_acf_jobs_get_template_part( <span class="st">&#39;partials/job/company&#39;</span> )<span class="ot">;</span></span></code></pre></div>
+class="sourceCode php"><code class="sourceCode php"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Plugin: your theme&#39;s copy, the mu-plugin override or the plugin&#39;s own file. Use this one.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>jpkcom_acf_jobs_get_template_part( <span class="st">&#39;partials/job/job_company&#39;</span> )<span class="ot">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Native WordPress: finds only a copy in your theme, and does not replace it with the</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// password form on a password-protected job.</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>get_template_part( <span class="st">&#39;jpkcom-acf-jobs/partials/job/job_company&#39;</span> )<span class="ot">;</span></span></code></pre></div>
 <h3 id="shortcodes">Shortcodes</h3>
 <p>All shortcode attributes are optional.</p>
 <h4 id="job-list-with-filter-functions">Job list with filter
@@ -90,6 +91,59 @@ all ACF fields of a post with Bootstrap 5 markup.</h4>
 group query. If empty, ‘current_post_type’ is used.</p>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode php"><code class="sourceCode php"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>jpkcom_render_acf_fields()<span class="ot">;</span></span></code></pre></div>
+<p>Prints nothing while the post is password-protected and the visitor
+has not entered the password.</p>
+<h3
+id="password-protected-jobs-companies-and-locations-since-1.5.10">Password-protected
+jobs, companies and locations (since 1.5.10)</h3>
+<p>Set a password in the WordPress editor and the plugin hides the
+fields and the featured image of that job, company or location until the
+visitor has entered it.</p>
+<ul>
+<li><strong>Job page:</strong> title, date and the password form. No
+structured data and no redirect to an external job address. An expired
+job still redirects to the archive.</li>
+<li><strong><code>/jobs/</code> archive and
+<code>[jpkcom_acf_jobs_list]</code>:</strong> title and date only.</li>
+<li><strong>Protected company or location on an open job:</strong> the
+title stays visible with WordPress’ “Protected:” prefix; logo, website
+and address are hidden. The structured data names the company, but has
+no logo and no address. The job page shows no password form, so visitors
+cannot unlock these details there. If applicants should see them, remove
+the password from the company or location.</li>
+<li><strong>One password for what belongs together:</strong> WordPress
+remembers only the last password a visitor entered, and visitors cannot
+open the page of a company or location to enter one. Give a job and its
+companies and locations the same password; the form on the job page then
+unlocks all of them. If several protected jobs share a company or
+location, all of these jobs need that same password.</li>
+<li><strong>Still visible:</strong> title, address (URL) and date, the
+job attributes in WordPress’ REST API
+(<code>/wp-json/wp/v2/jobs</code>), and uploaded files, including the
+featured image: their address opens them without a password, and
+WordPress’ REST API lists them for everybody
+(<code>/wp-json/wp/v2/media</code>). A list filtered by
+<code>type</code>, <code>company</code> or <code>location</code> also
+contains the protected jobs that match, so it reveals that value.</li>
+<li><strong>No password needed:</strong> in the admin area, in AJAX,
+REST and XML-RPC requests for users who can edit the entry (on the
+website they need it too), and for WP-CLI and cron.</li>
+<li><strong>REST API with <code>?password=…</code>:</strong> this
+parameter opens only what WordPress itself protects, the content and the
+excerpt. <code>featured_media</code> stays <code>0</code>; it is filled
+for visitors with the <code>wp-postpass_…</code> cookie and for users
+who can edit the entry.</li>
+<li><strong>Page caches</strong> must skip visitors with the
+<code>wp-postpass_…</code> cookie, also on the archive and on pages with
+the shortcode. Otherwise an unlocked page can be stored and shown to
+everybody.</li>
+</ul>
+<p>To leave protected jobs out of the shortcode lists:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acf_jobs_list_query_args&#39;</span><span class="ot">,</span> <span class="kw">static</span> <span class="kw">function</span> ( <span class="va">$args</span> ) {</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">$args</span>[<span class="st">&#39;has_password&#39;</span>] <span class="op">=</span> <span class="kw">false</span><span class="ot">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$args</span><span class="ot">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>} )<span class="ot">;</span></span></code></pre></div>
 <h3 id="abilities-api-since-1.4.0">Abilities API (since 1.4.0)</h3>
 <p>The plugin registers three <strong>read-only</strong> WordPress
 Abilities, so AI assistants, MCP clients and REST automation can query
@@ -107,10 +161,13 @@ of jobs</li>
 <li>Access requires a <strong>logged-in user</strong> with the
 <code>read</code> capability — that includes subscribers. Anonymous
 requests are rejected.</li>
-<li>Only <strong>published</strong> jobs are ever returned, and only
-those your site’s own listing shows. The abilities apply exactly the
-same visibility rule as the <code>/jobs/</code> archive and the
-<code>[jpkcom_acf_jobs_list]</code> shortcode.</li>
+<li>Only <strong>published</strong> jobs without a password are ever
+returned. <code>query-jobs</code> and <code>list-filters</code>
+otherwise apply the same visibility rule as the <code>/jobs/</code>
+archive and the <code>[jpkcom_acf_jobs_list]</code> shortcode.
+<code>get-job</code> also answers for a published job that no listing
+shows, for example an expired one, and says so with
+<code>listed: false</code> and the reason.</li>
 <li>Detailed fields — salary, postal address, application details, the
 full job description — are returned <strong>only for jobs whose detail
 page a visitor could actually open</strong>. A job that redirects to an
@@ -119,26 +176,31 @@ so those fields are withheld and the reason is stated in the
 response.</li>
 <li>A <strong>password-protected</strong> job is a different case and is
 not covered by the point above: it is not trimmed, it is not returned at
-all. <code>query-jobs</code> omits it from the results,
+all, not even to editors or after the password has been entered.
+<code>query-jobs</code> omits it from the results,
 <code>list-filters</code> does not count it when building the filter
 vocabulary, and <code>get-job</code> answers for it with the same
 message and the same 404 it gives an ID that names nothing —
 deliberately identical, so that the abilities cannot be used to work out
-which post IDs the site holds. Note that the <code>/jobs/</code> archive
-and the <code>[jpkcom_acf_jobs_list]</code> shortcode <em>do</em> list
-such a job, in WordPress’ usual protected form, so this is the one place
-where the abilities are narrower than the site’s own listing.</li>
+which post IDs the site holds.</li>
+<li>A <strong>password-protected company or location</strong> is left
+out too, from the filter list and from the <code>companies</code> and
+<code>locations</code> of every job that uses it, without a note in the
+response.</li>
+<li>In both cases the website shows more: the <code>/jobs/</code>
+archive, the <code>[jpkcom_acf_jobs_list]</code> shortcode and the job
+page still print the title, in WordPress’ usual protected form.</li>
 <li>Note that WordPress lists the abilities themselves — their names,
 descriptions and parameter definitions — to any logged-in user. That is
 core behaviour, not a setting of this plugin.</li>
 </ul>
 <p>To switch the feature off entirely, add this to
 <code>wp-config.php</code>:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode php"><code class="sourceCode php"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">define</span>( <span class="st">&#39;JPKCOM_ACFJOBS_ABILITIES&#39;</span><span class="ot">,</span> <span class="kw">false</span> )<span class="ot">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">define</span>( <span class="st">&#39;JPKCOM_ACFJOBS_ABILITIES&#39;</span><span class="ot">,</span> <span class="kw">false</span> )<span class="ot">;</span></span></code></pre></div>
 <p>To keep the abilities but restrict who may run them, raise the
 required capability:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode php"><code class="sourceCode php"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acf_jobs_ability_capability&#39;</span><span class="ot">,</span> <span class="kw">static</span> <span class="kw">function</span> ( <span class="va">$capability</span> ) {</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&#39;edit_posts&#39;</span><span class="ot">;</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>} )<span class="ot">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acf_jobs_ability_capability&#39;</span><span class="ot">,</span> <span class="kw">static</span> <span class="kw">function</span> ( <span class="va">$capability</span> ) {</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&#39;edit_posts&#39;</span><span class="ot">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>} )<span class="ot">;</span></span></code></pre></div>

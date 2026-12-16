@@ -98,7 +98,7 @@
 <strong>Plugin URI:</strong>
 https://github.com/JPKCom/jpkcom-acf-jobs<br />
 <strong>Description:</strong> Job application plugin for ACF<br />
-<strong>Version:</strong> 1.5.11<br />
+<strong>Version:</strong> 1.5.12<br />
 <strong>Author:</strong> Jean Pierre Kolb <a href="mailto:jpk@jpkc.com"
 class="email">jpk@jpkc.com</a><br />
 <strong>Author URI:</strong> https://www.jpkc.com/<br />
@@ -110,7 +110,7 @@ acf-quickedit-fields<br />
 <strong>Tested up to:</strong> 7.2<br />
 <strong>Requires PHP:</strong> 8.3<br />
 <strong>Network:</strong> true<br />
-<strong>Stable tag:</strong> 1.5.11<br />
+<strong>Stable tag:</strong> 1.5.12<br />
 <strong>License:</strong> GPL-2.0-or-later<br />
 <strong>License URI:</strong>
 https://www.gnu.org/licenses/gpl-2.0.html<br />
@@ -190,10 +190,11 @@ href="https://jpkcom.github.io/jpkcom-acf-jobs/docs/">https://jpkcom.github.io/j
 classes, hooks, and filters available in the plugin.</p>
 <h3 id="get-template-parts">Get Template Parts</h3>
 <div class="sourceCode" id="cb1"><pre
-class="sourceCode php"><code class="sourceCode php"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Native WordPress:</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>get_template_part( <span class="st">&#39;jpkcom-acf-jobs/partials/job/company&#39;</span> )<span class="ot">;</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Plugin:</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a>jpkcom_acf_jobs_get_template_part( <span class="st">&#39;partials/job/company&#39;</span> )<span class="ot">;</span></span></code></pre></div>
+class="sourceCode php"><code class="sourceCode php"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Plugin: your theme&#39;s copy, the mu-plugin override or the plugin&#39;s own file. Use this one.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>jpkcom_acf_jobs_get_template_part( <span class="st">&#39;partials/job/job_company&#39;</span> )<span class="ot">;</span></span>
+<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Native WordPress: finds only a copy in your theme, and does not replace it with the</span></span>
+<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// password form on a password-protected job.</span></span>
+<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>get_template_part( <span class="st">&#39;jpkcom-acf-jobs/partials/job/job_company&#39;</span> )<span class="ot">;</span></span></code></pre></div>
 <h3 id="shortcodes">Shortcodes</h3>
 <p>All shortcode attributes are optional.</p>
 <h4 id="job-list-with-filter-functions">Job list with filter
@@ -212,6 +213,59 @@ all ACF fields of a post with Bootstrap 5 markup.</h4>
 group query. If empty, ‘current_post_type’ is used.</p>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode php"><code class="sourceCode php"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>jpkcom_render_acf_fields()<span class="ot">;</span></span></code></pre></div>
+<p>Prints nothing while the post is password-protected and the visitor
+has not entered the password.</p>
+<h3
+id="password-protected-jobs-companies-and-locations-since-1.5.10">Password-protected
+jobs, companies and locations (since 1.5.10)</h3>
+<p>Set a password in the WordPress editor and the plugin hides the
+fields and the featured image of that job, company or location until the
+visitor has entered it.</p>
+<ul>
+<li><strong>Job page:</strong> title, date and the password form. No
+structured data and no redirect to an external job address. An expired
+job still redirects to the archive.</li>
+<li><strong><code>/jobs/</code> archive and
+<code>[jpkcom_acf_jobs_list]</code>:</strong> title and date only.</li>
+<li><strong>Protected company or location on an open job:</strong> the
+title stays visible with WordPress’ “Protected:” prefix; logo, website
+and address are hidden. The structured data names the company, but has
+no logo and no address. The job page shows no password form, so visitors
+cannot unlock these details there. If applicants should see them, remove
+the password from the company or location.</li>
+<li><strong>One password for what belongs together:</strong> WordPress
+remembers only the last password a visitor entered, and visitors cannot
+open the page of a company or location to enter one. Give a job and its
+companies and locations the same password; the form on the job page then
+unlocks all of them. If several protected jobs share a company or
+location, all of these jobs need that same password.</li>
+<li><strong>Still visible:</strong> title, address (URL) and date, the
+job attributes in WordPress’ REST API
+(<code>/wp-json/wp/v2/jobs</code>), and uploaded files, including the
+featured image: their address opens them without a password, and
+WordPress’ REST API lists them for everybody
+(<code>/wp-json/wp/v2/media</code>). A list filtered by
+<code>type</code>, <code>company</code> or <code>location</code> also
+contains the protected jobs that match, so it reveals that value.</li>
+<li><strong>No password needed:</strong> in the admin area, in AJAX,
+REST and XML-RPC requests for users who can edit the entry (on the
+website they need it too), and for WP-CLI and cron.</li>
+<li><strong>REST API with <code>?password=…</code>:</strong> this
+parameter opens only what WordPress itself protects, the content and the
+excerpt. <code>featured_media</code> stays <code>0</code>; it is filled
+for visitors with the <code>wp-postpass_…</code> cookie and for users
+who can edit the entry.</li>
+<li><strong>Page caches</strong> must skip visitors with the
+<code>wp-postpass_…</code> cookie, also on the archive and on pages with
+the shortcode. Otherwise an unlocked page can be stored and shown to
+everybody.</li>
+</ul>
+<p>To leave protected jobs out of the shortcode lists:</p>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acf_jobs_list_query_args&#39;</span><span class="ot">,</span> <span class="kw">static</span> <span class="kw">function</span> ( <span class="va">$args</span> ) {</span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">$args</span>[<span class="st">&#39;has_password&#39;</span>] <span class="op">=</span> <span class="kw">false</span><span class="ot">;</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$args</span><span class="ot">;</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>} )<span class="ot">;</span></span></code></pre></div>
 <h3 id="abilities-api-since-1.4.0">Abilities API (since 1.4.0)</h3>
 <p>The plugin registers three <strong>read-only</strong> WordPress
 Abilities, so AI assistants, MCP clients and REST automation can query
@@ -229,10 +283,13 @@ of jobs</li>
 <li>Access requires a <strong>logged-in user</strong> with the
 <code>read</code> capability — that includes subscribers. Anonymous
 requests are rejected.</li>
-<li>Only <strong>published</strong> jobs are ever returned, and only
-those your site’s own listing shows. The abilities apply exactly the
-same visibility rule as the <code>/jobs/</code> archive and the
-<code>[jpkcom_acf_jobs_list]</code> shortcode.</li>
+<li>Only <strong>published</strong> jobs without a password are ever
+returned. <code>query-jobs</code> and <code>list-filters</code>
+otherwise apply the same visibility rule as the <code>/jobs/</code>
+archive and the <code>[jpkcom_acf_jobs_list]</code> shortcode.
+<code>get-job</code> also answers for a published job that no listing
+shows, for example an expired one, and says so with
+<code>listed: false</code> and the reason.</li>
 <li>Detailed fields — salary, postal address, application details, the
 full job description — are returned <strong>only for jobs whose detail
 page a visitor could actually open</strong>. A job that redirects to an
@@ -241,29 +298,34 @@ so those fields are withheld and the reason is stated in the
 response.</li>
 <li>A <strong>password-protected</strong> job is a different case and is
 not covered by the point above: it is not trimmed, it is not returned at
-all. <code>query-jobs</code> omits it from the results,
+all, not even to editors or after the password has been entered.
+<code>query-jobs</code> omits it from the results,
 <code>list-filters</code> does not count it when building the filter
 vocabulary, and <code>get-job</code> answers for it with the same
 message and the same 404 it gives an ID that names nothing —
 deliberately identical, so that the abilities cannot be used to work out
-which post IDs the site holds. Note that the <code>/jobs/</code> archive
-and the <code>[jpkcom_acf_jobs_list]</code> shortcode <em>do</em> list
-such a job, in WordPress’ usual protected form, so this is the one place
-where the abilities are narrower than the site’s own listing.</li>
+which post IDs the site holds.</li>
+<li>A <strong>password-protected company or location</strong> is left
+out too, from the filter list and from the <code>companies</code> and
+<code>locations</code> of every job that uses it, without a note in the
+response.</li>
+<li>In both cases the website shows more: the <code>/jobs/</code>
+archive, the <code>[jpkcom_acf_jobs_list]</code> shortcode and the job
+page still print the title, in WordPress’ usual protected form.</li>
 <li>Note that WordPress lists the abilities themselves — their names,
 descriptions and parameter definitions — to any logged-in user. That is
 core behaviour, not a setting of this plugin.</li>
 </ul>
 <p>To switch the feature off entirely, add this to
 <code>wp-config.php</code>:</p>
-<div class="sourceCode" id="cb5"><pre
-class="sourceCode php"><code class="sourceCode php"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="fu">define</span>( <span class="st">&#39;JPKCOM_ACFJOBS_ABILITIES&#39;</span><span class="ot">,</span> <span class="kw">false</span> )<span class="ot">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb6"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a><span class="fu">define</span>( <span class="st">&#39;JPKCOM_ACFJOBS_ABILITIES&#39;</span><span class="ot">,</span> <span class="kw">false</span> )<span class="ot">;</span></span></code></pre></div>
 <p>To keep the abilities but restrict who may run them, raise the
 required capability:</p>
-<div class="sourceCode" id="cb6"><pre
-class="sourceCode php"><code class="sourceCode php"><span id="cb6-1"><a href="#cb6-1" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acf_jobs_ability_capability&#39;</span><span class="ot">,</span> <span class="kw">static</span> <span class="kw">function</span> ( <span class="va">$capability</span> ) {</span>
-<span id="cb6-2"><a href="#cb6-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&#39;edit_posts&#39;</span><span class="ot">;</span></span>
-<span id="cb6-3"><a href="#cb6-3" aria-hidden="true" tabindex="-1"></a>} )<span class="ot">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb7"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb7-1"><a href="#cb7-1" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acf_jobs_ability_capability&#39;</span><span class="ot">,</span> <span class="kw">static</span> <span class="kw">function</span> ( <span class="va">$capability</span> ) {</span>
+<span id="cb7-2"><a href="#cb7-2" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="st">&#39;edit_posts&#39;</span><span class="ot">;</span></span>
+<span id="cb7-3"><a href="#cb7-3" aria-hidden="true" tabindex="-1"></a>} )<span class="ot">;</span></span></code></pre></div>
 <h2 id="faq">FAQ</h2>
 <h3 id="why-do-i-need-advanced-custom-fields-pro">Why do I need Advanced
 Custom Fields Pro?</h3>
@@ -303,6 +365,18 @@ Schema.org integration work?</h3>
 Jobs and other search engines, improving visibility and displaying rich
 snippets in search results. No configuration needed - it works out of
 the box!</p>
+<p>The exception is a password-protected job: it has no structured data
+until the password has been entered, so search engines do not see
+any.</p>
+<h3 id="how-do-i-protect-a-job-with-a-password">How do I protect a job
+with a password?</h3>
+<p>Set the visibility of the job to “Password protected” in the
+WordPress editor. Visitors then see the title, the date and the password
+form. If its company or location should be protected as well, give them
+<strong>the same password as the job</strong>; with different passwords
+visitors can never unlock both together. Details: <a
+href="#password-protected-jobs-companies-and-locations-since-1510">Password-protected
+jobs, companies and locations</a>.</p>
 <h3 id="is-this-plugin-compatible-with-wpml">Is this plugin compatible
 with WPML?</h3>
 <p>Yes! The plugin includes full WPML support via
@@ -322,36 +396,60 @@ active).</p>
 <p><strong>Option 3: MU-Plugin Override</strong> Copy templates to
 <code>mu-plugins/jpkcom-acf-jobs-overrides/templates/</code> for
 site-wide customization.</p>
+<p><strong>Password-protected jobs in your own templates</strong></p>
+<ul>
+<li><code>get_field()</code>, <code>the_field()</code>,
+<code>get_sub_field()</code>, <code>get_fields()</code> and the featured
+image are empty for a locked job. You do not have to change anything for
+them.</li>
+<li><strong>Not</strong> covered:
+<code>get_field( $name, $id, false )</code>,
+<code>get_sub_field( $name, false )</code>, <code>get_row()</code>,
+<code>get_post_meta()</code> and <code>get_the_terms()</code>;
+<code>have_rows()</code> still runs once per row. Check
+<code>post_password_required()</code> yourself before you use them.</li>
+<li>Also not covered: values stored without ACF’s field reference (the
+hidden <code>_fieldname</code> entry), for example by an import that
+writes only plain post meta. ACF returns them unformatted. Save such a
+job, company or location once in the editor, or check
+<code>post_password_required()</code>.</li>
+<li><code>jpkcom_acf_jobs_get_template_part()</code> prints the password
+form in place of the first <code>partials/job/…</code> template other
+than <code>job_closed</code>. A <code>single-job.php</code> without
+these partials gets the form in the footer, so the theme has to call
+<code>wp_footer()</code>; to place it yourself, use
+<code>echo get_the_password_form();</code>.</li>
+</ul>
 <h3 id="how-to-overwrite-functional-libraries">How to overwrite
 functional libraries?</h3>
-<div class="sourceCode" id="cb8"><pre
-class="sourceCode php"><code class="sourceCode php"><span id="cb8-1"><a href="#cb8-1" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
-<span id="cb8-2"><a href="#cb8-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * Add new path for overwrites of functional libraries</span></span>
-<span id="cb8-3"><a href="#cb8-3" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
-<span id="cb8-4"><a href="#cb8-4" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acfjobs_file_paths&#39;</span><span class="ot">,</span> <span class="kw">function</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="va">$filename</span> ) {</span>
-<span id="cb8-5"><a href="#cb8-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">array_unshift</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="cn">WP_CONTENT_DIR</span> <span class="op">.</span> <span class="st">&#39;/custom-overrides/&#39;</span> <span class="op">.</span> <span class="va">$filename</span> )<span class="ot">;</span></span>
-<span id="cb8-6"><a href="#cb8-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$paths</span><span class="ot">;</span></span>
-<span id="cb8-7"><a href="#cb8-7" aria-hidden="true" tabindex="-1"></a>}<span class="ot">,</span> <span class="dv">10</span><span class="ot">,</span> <span class="dv">2</span> )<span class="ot">;</span></span></code></pre></div>
-<h3 id="how-to-overwrite-template-paths-programmatically">How to
-overwrite template paths programmatically?</h3>
 <div class="sourceCode" id="cb9"><pre
 class="sourceCode php"><code class="sourceCode php"><span id="cb9-1"><a href="#cb9-1" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
-<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * Add a new path, for example from the child theme or custom directory</span></span>
+<span id="cb9-2"><a href="#cb9-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * Add new path for overwrites of functional libraries</span></span>
 <span id="cb9-3"><a href="#cb9-3" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
-<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acf_jobs_template_paths&#39;</span><span class="ot">,</span> <span class="kw">function</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="va">$template_name</span> ) {</span>
-<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">array_unshift</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="cn">WP_CONTENT_DIR</span> <span class="op">.</span> <span class="st">&#39;/custom-templates/jpkcom-acf-jobs/&#39;</span> <span class="op">.</span> <span class="va">$template_name</span> )<span class="ot">;</span></span>
+<span id="cb9-4"><a href="#cb9-4" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acfjobs_file_paths&#39;</span><span class="ot">,</span> <span class="kw">function</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="va">$filename</span> ) {</span>
+<span id="cb9-5"><a href="#cb9-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">array_unshift</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="cn">WP_CONTENT_DIR</span> <span class="op">.</span> <span class="st">&#39;/custom-overrides/&#39;</span> <span class="op">.</span> <span class="va">$filename</span> )<span class="ot">;</span></span>
 <span id="cb9-6"><a href="#cb9-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$paths</span><span class="ot">;</span></span>
 <span id="cb9-7"><a href="#cb9-7" aria-hidden="true" tabindex="-1"></a>}<span class="ot">,</span> <span class="dv">10</span><span class="ot">,</span> <span class="dv">2</span> )<span class="ot">;</span></span></code></pre></div>
+<h3 id="how-to-overwrite-template-paths-programmatically">How to
+overwrite template paths programmatically?</h3>
 <div class="sourceCode" id="cb10"><pre
 class="sourceCode php"><code class="sourceCode php"><span id="cb10-1"><a href="#cb10-1" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
-<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * Last chance to dynamically overwrite template path</span></span>
+<span id="cb10-2"><a href="#cb10-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * Add a new path, for example from the child theme or custom directory</span></span>
 <span id="cb10-3"><a href="#cb10-3" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
-<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acf_jobs_final_template&#39;</span><span class="ot">,</span> <span class="kw">function</span>( <span class="va">$template</span> ) {</span>
-<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> ( is_singular( <span class="st">&#39;job&#39;</span> ) ) {</span>
-<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="cn">WP_CONTENT_DIR</span> <span class="op">.</span> <span class="st">&#39;/special/single-job-custom.php&#39;</span><span class="ot">;</span></span>
-<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb10-8"><a href="#cb10-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$template</span><span class="ot">;</span></span>
-<span id="cb10-9"><a href="#cb10-9" aria-hidden="true" tabindex="-1"></a>})<span class="ot">;</span></span></code></pre></div>
+<span id="cb10-4"><a href="#cb10-4" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acf_jobs_template_paths&#39;</span><span class="ot">,</span> <span class="kw">function</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="va">$template_name</span> ) {</span>
+<span id="cb10-5"><a href="#cb10-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">array_unshift</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="cn">WP_CONTENT_DIR</span> <span class="op">.</span> <span class="st">&#39;/custom-templates/jpkcom-acf-jobs/&#39;</span> <span class="op">.</span> <span class="va">$template_name</span> )<span class="ot">;</span></span>
+<span id="cb10-6"><a href="#cb10-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$paths</span><span class="ot">;</span></span>
+<span id="cb10-7"><a href="#cb10-7" aria-hidden="true" tabindex="-1"></a>}<span class="ot">,</span> <span class="dv">10</span><span class="ot">,</span> <span class="dv">2</span> )<span class="ot">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb11"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb11-1"><a href="#cb11-1" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
+<span id="cb11-2"><a href="#cb11-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * Last chance to dynamically overwrite template path</span></span>
+<span id="cb11-3"><a href="#cb11-3" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
+<span id="cb11-4"><a href="#cb11-4" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acf_jobs_final_template&#39;</span><span class="ot">,</span> <span class="kw">function</span>( <span class="va">$template</span> ) {</span>
+<span id="cb11-5"><a href="#cb11-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> ( is_singular( <span class="st">&#39;job&#39;</span> ) ) {</span>
+<span id="cb11-6"><a href="#cb11-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="cn">WP_CONTENT_DIR</span> <span class="op">.</span> <span class="st">&#39;/special/single-job-custom.php&#39;</span><span class="ot">;</span></span>
+<span id="cb11-7"><a href="#cb11-7" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb11-8"><a href="#cb11-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$template</span><span class="ot">;</span></span>
+<span id="cb11-9"><a href="#cb11-9" aria-hidden="true" tabindex="-1"></a>})<span class="ot">;</span></span></code></pre></div>
 <h3 id="how-do-plugin-updates-work">How do plugin updates work?</h3>
 <p>The plugin uses a secure GitHub-based update system. When a new
 version is released:</p>
@@ -442,9 +540,9 @@ Releases page</a></li>
 </ol>
 <h3 id="method-3-github-clone-for-developers">Method 3: GitHub Clone
 (For Developers)</h3>
-<div class="sourceCode" id="cb13"><pre
-class="sourceCode bash"><code class="sourceCode bash"><span id="cb13-1"><a href="#cb13-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /path/to/wordpress/wp-content/plugins/</span>
-<span id="cb13-2"><a href="#cb13-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/JPKCom/jpkcom-acf-jobs.git</span></code></pre></div>
+<div class="sourceCode" id="cb14"><pre
+class="sourceCode bash"><code class="sourceCode bash"><span id="cb14-1"><a href="#cb14-1" aria-hidden="true" tabindex="-1"></a><span class="bu">cd</span> /path/to/wordpress/wp-content/plugins/</span>
+<span id="cb14-2"><a href="#cb14-2" aria-hidden="true" tabindex="-1"></a><span class="fu">git</span> clone https://github.com/JPKCom/jpkcom-acf-jobs.git</span></code></pre></div>
 <p>Then activate the plugin in the WordPress admin panel.</p>
 <h3 id="post-installation-steps">Post-Installation Steps</h3>
 <ol type="1">
@@ -495,14 +593,41 @@ your theme supports Bootstrap 5 markup, or customize the templates -
 Enable <code>WP_DEBUG</code> to load debug templates for
 troubleshooting</p>
 <h2 id="changelog">Changelog</h2>
-<h3 id="section">1.5.11</h3>
+<h3 id="section">1.5.12</h3>
+<ul>
+<li>Security: the featured image of a password-protected job, company or
+location is now hidden until the password is entered, like its fields.
+Until now only the plugin’s own templates left it out. Themes with their
+own copies of the templates from before 1.5.10 still showed it, and the
+entry’s own answer in WordPress’ REST API and the preview for embeds
+still named it. The image file itself is not protected: its address
+opens it without a password, and the media list of WordPress’ REST API
+still shows it, as for every uploaded file</li>
+<li>Fixed: the salary in the structured data for search engines is now a
+plain number (<code>52000</code> or <code>17.5</code>). It was written
+in German notation (<code>52.000,00</code>), which schema.org does not
+allow</li>
+<li>Fixed: the structured data of an open job with a password-protected
+company or location called the company “Protected: …” and contained an
+address with empty values. Now the company has its plain name, and a
+location without a readable address is left out. Empty parts of an
+address are no longer written for any job</li>
+<li>Changed: over XML-RPC, users who can edit a password-protected job,
+company or location now read its fields and its image without the
+password, as in the WordPress admin area and over REST</li>
+<li>Docs: how password protection works for jobs, companies and
+locations, why they need the same password, and what to check in your
+own templates; corrected the description of the Abilities API and the
+template part examples</li>
+</ul>
+<h3 id="section-1">1.5.11</h3>
 <ul>
 <li>Security: hardening for the password protection of 1.5.10. Custom
 code that reads a field of a revision of a protected job, company or
 location now gets nothing without the password either, as for the post
 itself. No page of this plugin is known to have shown such fields</li>
 </ul>
-<h3 id="section-1">1.5.10</h3>
+<h3 id="section-2">1.5.10</h3>
 <ul>
 <li>Security: the password of a password-protected job now protects its
 fields. Until now WordPress asked for no password on the job page:
@@ -518,7 +643,7 @@ your site has password-protected jobs, please update</li>
 of a protected job too, as for every other WordPress post. Nothing
 changes in the WordPress admin area</li>
 </ul>
-<h3 id="section-2">1.5.9</h3>
+<h3 id="section-3">1.5.9</h3>
 <ul>
 <li>Fixed: after activating the plugin the job pages (single jobs, the
 archive, locations and companies) answered 404 until the permalinks were
@@ -550,7 +675,7 @@ release package, which would have replaced the working tree. WordPress
 <li>Changed: <code>Tested up to</code> raised to WordPress 7.2 (tested
 against 7.2-RC6), and tested with WP-CLI 3.0.1</li>
 </ul>
-<h3 id="section-3">1.5.8</h3>
+<h3 id="section-4">1.5.8</h3>
 <ul>
 <li>Added: updates for inactive JPKCom plugins. WordPress never runs the
 code of a deactivated plugin, so its own updater never ran and it was
@@ -573,14 +698,14 @@ the renamed folder. Update information is fetched only for users who can
 update plugins, in WordPress’s update cron and in WP-CLI, never for
 anonymous visitors</li>
 </ul>
-<h3 id="section-4">1.5.7</h3>
+<h3 id="section-5">1.5.7</h3>
 <ul>
 <li>Added: a plugin icon. The update manifest now points WordPress to
 the JPKCom logo, so the Updates screen (Dashboard → Updates) shows it
 next to this plugin instead of the generic pattern wordpress.org
 generates from the slug</li>
 </ul>
-<h3 id="section-5">1.5.6</h3>
+<h3 id="section-6">1.5.6</h3>
 <ul>
 <li>Security: the plugin header now carries
 <code>Update URI: https://github.com/JPKCom/jpkcom-acf-jobs</code>.
@@ -600,7 +725,7 @@ executing whatever phpdoc.org serves that day. No effect on the shipped
 plugin</li>
 <li>CI: <code>shivammathur/setup-php</code> pinned to 2.40.0</li>
 </ul>
-<h3 id="section-6">1.5.5</h3>
+<h3 id="section-7">1.5.5</h3>
 <ul>
 <li>Fixed: the 1.4.0 release note and the Abilities API section both
 listed a password-protected job alongside a redirecting one and an
@@ -619,7 +744,7 @@ job, which makes this the one point where the abilities are narrower
 than the site’s own listing. No code is affected — the behaviour was
 always this; only its description was wrong</li>
 </ul>
-<h3 id="section-7">1.5.4</h3>
+<h3 id="section-8">1.5.4</h3>
 <ul>
 <li>Added: the updater’s four security messages are now translated in
 all seven languages — German, Spanish, French, Hungarian, Italian and
@@ -636,7 +761,7 @@ entry</li>
 context as missing from the compiled catalogue although they were
 present. It now reads the context the way WordPress stores it</li>
 </ul>
-<h3 id="section-8">1.5.3</h3>
+<h3 id="section-9">1.5.3</h3>
 <ul>
 <li>Fixed: the note published with 1.5.1 about the Spanish, French,
 Hungarian, Italian and Polish translations was wrong. It said they
@@ -658,7 +783,7 @@ which is the mistake 1.5.1 actually made. A translation present in the
 <code>.po</code> and missing from the PHP file still fails the build,
 because it means the translation is not being served</li>
 </ul>
-<h3 id="section-9">1.5.2</h3>
+<h3 id="section-10">1.5.2</h3>
 <ul>
 <li>Fixed: version 1.5.1 removed 27 German translations. They existed
 only in the compiled translation file and not in the source file it is
@@ -675,7 +800,7 @@ compiled file but not in the source means the source is not the source,
 and the next regeneration destroys work — which is precisely what
 happened in 1.5.1. Neither can pass unnoticed again</li>
 </ul>
-<h3 id="section-10">1.5.1</h3>
+<h3 id="section-11">1.5.1</h3>
 <ul>
 <li>Fixed: the translation catalogue was last generated in October 2025
 and had fallen far behind. It listed 64 texts while the abilities file
@@ -700,7 +825,7 @@ behind the rest. <strong>The wording originally published here — that
 they could not be updated and were frozen — was wrong; see
 1.5.3</strong></li>
 </ul>
-<h3 id="section-11">1.5.0</h3>
+<h3 id="section-12">1.5.0</h3>
 <ul>
 <li>Fixed: <code>jpkcom-acf-jobs/get-job</code> accepted input it does
 not understand. Sending a parameter the ability never declared — a
@@ -735,7 +860,7 @@ and <code>query-jobs</code> is now written directly as an empty object
 instead of being produced by a helper. What clients receive is
 unchanged</li>
 </ul>
-<h3 id="section-12">1.4.0</h3>
+<h3 id="section-13">1.4.0</h3>
 <ul>
 <li>Added: three read-only WordPress Abilities —
 <code>jpkcom-acf-jobs/list-filters</code>,
@@ -832,7 +957,7 @@ long-form field in this plugin is now read unformatted, and a test fails
 the build if that changes. <code>CLAUDE.md</code> documents this and
 eleven further traps in detail</li>
 </ul>
-<h3 id="section-13">1.3.11</h3>
+<h3 id="section-14">1.3.11</h3>
 <ul>
 <li>Fixed: the debug schema template printed an untranslated German
 sentence after the translated parse-error message; it now prints the
@@ -849,7 +974,7 @@ repository are now English throughout, and the developer notes in
 <code>CLAUDE.md</code> were translated and trimmed. No effect on the
 shipped plugin</li>
 </ul>
-<h3 id="section-14">1.3.10</h3>
+<h3 id="section-15">1.3.10</h3>
 <ul>
 <li>Changed: <code>Tested up to</code> raised to WordPress 7.1</li>
 <li>Changed: the bundled updater’s runtime floor now matches the
@@ -863,14 +988,14 @@ and <code>tested</code> now say 6.9 and 7.1. They only apply when the
 README metadata cannot be read, but a stale fallback would have
 published a minimum the plugin no longer supports</li>
 </ul>
-<h3 id="section-15">1.3.9</h3>
+<h3 id="section-16">1.3.9</h3>
 <ul>
 <li>Changed: the plugin banners
 (<code>assets/banner-1544x500.avif</code>,
 <code>assets/banner-772x250.avif</code>) are now a plain
 <code>#3c4955</code> surface with no lettering</li>
 </ul>
-<h3 id="section-16">1.3.8</h3>
+<h3 id="section-17">1.3.8</h3>
 <ul>
 <li>Fixed: the attributes partial looked terms up under
 <code>job_attribute</code>, the field name, instead of
@@ -893,7 +1018,7 @@ three fields the list shortcode filters is taxonomy-backed, so the
 switch made in <code>jpkcom-acf-references</code> does not apply
 here</li>
 </ul>
-<h3 id="section-17">1.3.7</h3>
+<h3 id="section-18">1.3.7</h3>
 <ul>
 <li><strong>Fixed:</strong> job expiry was compared against the UTC
 date. WordPress sets the PHP timezone to UTC, so
@@ -924,7 +1049,7 @@ pull request</li>
 &amp; Correctness section it was missing — the only JPKCom plugin
 without one</li>
 </ul>
-<h3 id="section-18">1.3.6</h3>
+<h3 id="section-19">1.3.6</h3>
 <ul>
 <li>Security: update packages are now verified <em>before</em>
 installation — the verified file is handed to WordPress instead of being
@@ -949,7 +1074,7 @@ instead of being retried on every admin request</li>
 <li>Added: CI workflow on every pull request (PHP lint, named-argument
 check, YAML validation, action-pinning guard)</li>
 </ul>
-<h3 id="section-19">1.3.5</h3>
+<h3 id="section-20">1.3.5</h3>
 <ul>
 <li>Fixed broken <code>&lt;main&gt;</code> element in the single job
 template: it was closed immediately after opening, leaving the entire
@@ -959,14 +1084,14 @@ end of the template</li>
 passed the ACF field array where an attachment ID is expected, which
 could render an unrelated image before every company logo</li>
 </ul>
-<h3 id="section-20">1.3.4</h3>
+<h3 id="section-21">1.3.4</h3>
 <ul>
 <li>Raised the minimum WordPress version to 6.9 and “Tested up to” to
 WordPress 7.0</li>
 <li>Switched license metadata to the SPDX identifier
 <code>GPL-2.0-or-later</code> with the HTTPS license URI</li>
 </ul>
-<h3 id="section-21">1.3.3</h3>
+<h3 id="section-22">1.3.3</h3>
 <ul>
 <li>Security: prevent JSON-LD script-tag breakout (stored XSS) in
 JobPosting schema output (<code>JSON_HEX_TAG | JSON_HEX_AMP</code>, plus
@@ -986,7 +1111,7 @@ completing the <code>no_update</code> transient entry
 (<code>new_version</code>, <code>package</code>, <code>tested</code>,
 <code>requires_php</code>)</li>
 </ul>
-<h3 id="section-22">1.3.2</h3>
+<h3 id="section-23">1.3.2</h3>
 <ul>
 <li>Fixed missing output escaping across all templates and debug
 templates (<code>esc_html__()</code>, <code>esc_html()</code>,
@@ -1000,135 +1125,135 @@ longer rendered when no previous/next post exists</li>
 <li>Fixed pagination template: archive URL now escaped with
 <code>esc_url()</code></li>
 </ul>
-<h3 id="section-23">1.3.1</h3>
+<h3 id="section-24">1.3.1</h3>
 <ul>
 <li>Fixed updater checksum verification failing on manual ZIP uploads
 (local file path instead of URL)</li>
 <li>Fixed release ZIP missing top-level directory, causing WordPress to
 not recognize the update</li>
 </ul>
-<h3 id="section-24">1.3.0</h3>
+<h3 id="section-25">1.3.0</h3>
 <ul>
 <li>Added archiv redirect options</li>
 </ul>
-<h3 id="section-25">1.2.5</h3>
+<h3 id="section-26">1.2.5</h3>
 <ul>
 <li>Added translation for “job_type”</li>
 </ul>
-<h3 id="section-26">1.2.4</h3>
+<h3 id="section-27">1.2.4</h3>
 <ul>
 <li>Added translations for ES, FR, HU, IT and PL</li>
 </ul>
-<h3 id="section-27">1.2.3</h3>
+<h3 id="section-28">1.2.3</h3>
 <ul>
 <li>Added check for “SitePress” class</li>
 </ul>
-<h3 id="section-28">1.2.2</h3>
+<h3 id="section-29">1.2.2</h3>
 <ul>
 <li>Fix for incorrect database content caused by WPML</li>
 </ul>
-<h3 id="section-29">1.2.1</h3>
+<h3 id="section-30">1.2.1</h3>
 <ul>
 <li>Fix for incorrect database content caused by WPML</li>
 </ul>
-<h3 id="section-30">1.2.0</h3>
+<h3 id="section-31">1.2.0</h3>
 <ul>
 <li>Security enhancement</li>
 <li>AI support</li>
 </ul>
-<h3 id="section-31">1.1.12</h3>
+<h3 id="section-32">1.1.12</h3>
 <ul>
 <li>Added WPML support</li>
 </ul>
-<h3 id="section-32">1.1.11</h3>
+<h3 id="section-33">1.1.11</h3>
 <ul>
 <li>Improvements to jpkcom_acfjobs_textdomain()</li>
 </ul>
-<h3 id="section-33">1.1.10</h3>
+<h3 id="section-34">1.1.10</h3>
 <ul>
 <li>Updater bugfix</li>
 </ul>
-<h3 id="section-34">1.1.9</h3>
+<h3 id="section-35">1.1.9</h3>
 <ul>
 <li>“display_name” for update-core.php</li>
 </ul>
-<h3 id="section-35">1.1.8</h3>
+<h3 id="section-36">1.1.8</h3>
 <ul>
 <li>“display_name” for plugin-install.php</li>
 </ul>
-<h3 id="section-36">1.1.7</h3>
+<h3 id="section-37">1.1.7</h3>
 <ul>
 <li>New namespace for updater</li>
 </ul>
-<h3 id="section-37">1.1.6</h3>
+<h3 id="section-38">1.1.6</h3>
 <ul>
 <li>Updater bugfix</li>
 </ul>
-<h3 id="section-38">1.1.5</h3>
+<h3 id="section-39">1.1.5</h3>
 <ul>
 <li>Plugin icon support</li>
 </ul>
-<h3 id="section-39">1.1.4</h3>
+<h3 id="section-40">1.1.4</h3>
 <ul>
 <li>Plugin details</li>
 </ul>
-<h3 id="section-40">1.1.3</h3>
+<h3 id="section-41">1.1.3</h3>
 <ul>
 <li>Updater bugfix</li>
 </ul>
-<h3 id="section-41">1.1.2</h3>
+<h3 id="section-42">1.1.2</h3>
 <ul>
 <li>Improvements for GitHub workflow</li>
 </ul>
-<h3 id="section-42">1.1.1</h3>
+<h3 id="section-43">1.1.1</h3>
 <ul>
 <li>Improvements for GitHub workflow</li>
 </ul>
-<h3 id="section-43">1.1.0</h3>
+<h3 id="section-44">1.1.0</h3>
 <ul>
 <li>Improvements for GitHub workflow</li>
 </ul>
-<h3 id="section-44">1.0.9</h3>
+<h3 id="section-45">1.0.9</h3>
 <ul>
 <li>Removed plugin dependency</li>
 </ul>
-<h3 id="section-45">1.0.8</h3>
+<h3 id="section-46">1.0.8</h3>
 <ul>
 <li>Improvements for GitHub workflow</li>
 <li>Improvements to plugin JSON</li>
 <li>Updater improvements</li>
 </ul>
-<h3 id="section-46">1.0.7</h3>
+<h3 id="section-47">1.0.7</h3>
 <ul>
 <li>Improvements for GitHub workflow</li>
 <li>Bugfix plugin JSON</li>
 <li>Updater improvements</li>
 </ul>
-<h3 id="section-47">1.0.6</h3>
+<h3 id="section-48">1.0.6</h3>
 <ul>
 <li>Bugfix for GitHub workflow</li>
 </ul>
-<h3 id="section-48">1.0.5</h3>
+<h3 id="section-49">1.0.5</h3>
 <ul>
 <li>Bugfix plugin JSON</li>
 </ul>
-<h3 id="section-49">1.0.4</h3>
+<h3 id="section-50">1.0.4</h3>
 <ul>
 <li>Bugfix for GitHub workflow</li>
 </ul>
-<h3 id="section-50">1.0.3</h3>
+<h3 id="section-51">1.0.3</h3>
 <ul>
 <li>Updater improvements</li>
 </ul>
-<h3 id="section-51">1.0.2</h3>
+<h3 id="section-52">1.0.2</h3>
 <ul>
 <li>Bugfix for GitHub workflow</li>
 </ul>
-<h3 id="section-52">1.0.1</h3>
+<h3 id="section-53">1.0.1</h3>
 <ul>
 <li>GitHub workflow</li>
 </ul>
-<h3 id="section-53">1.0.0</h3>
+<h3 id="section-54">1.0.0</h3>
 <ul>
 <li>Initial Release</li>
 </ul>

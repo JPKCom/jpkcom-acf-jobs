@@ -36,6 +36,18 @@ Schema.org integration work?</h3>
 Jobs and other search engines, improving visibility and displaying rich
 snippets in search results. No configuration needed - it works out of
 the box!</p>
+<p>The exception is a password-protected job: it has no structured data
+until the password has been entered, so search engines do not see
+any.</p>
+<h3 id="how-do-i-protect-a-job-with-a-password">How do I protect a job
+with a password?</h3>
+<p>Set the visibility of the job to “Password protected” in the
+WordPress editor. Visitors then see the title, the date and the password
+form. If its company or location should be protected as well, give them
+<strong>the same password as the job</strong>; with different passwords
+visitors can never unlock both together. Details: <a
+href="#password-protected-jobs-companies-and-locations-since-1510">Password-protected
+jobs, companies and locations</a>.</p>
 <h3 id="is-this-plugin-compatible-with-wpml">Is this plugin compatible
 with WPML?</h3>
 <p>Yes! The plugin includes full WPML support via
@@ -55,6 +67,30 @@ active).</p>
 <p><strong>Option 3: MU-Plugin Override</strong> Copy templates to
 <code>mu-plugins/jpkcom-acf-jobs-overrides/templates/</code> for
 site-wide customization.</p>
+<p><strong>Password-protected jobs in your own templates</strong></p>
+<ul>
+<li><code>get_field()</code>, <code>the_field()</code>,
+<code>get_sub_field()</code>, <code>get_fields()</code> and the featured
+image are empty for a locked job. You do not have to change anything for
+them.</li>
+<li><strong>Not</strong> covered:
+<code>get_field( $name, $id, false )</code>,
+<code>get_sub_field( $name, false )</code>, <code>get_row()</code>,
+<code>get_post_meta()</code> and <code>get_the_terms()</code>;
+<code>have_rows()</code> still runs once per row. Check
+<code>post_password_required()</code> yourself before you use them.</li>
+<li>Also not covered: values stored without ACF’s field reference (the
+hidden <code>_fieldname</code> entry), for example by an import that
+writes only plain post meta. ACF returns them unformatted. Save such a
+job, company or location once in the editor, or check
+<code>post_password_required()</code>.</li>
+<li><code>jpkcom_acf_jobs_get_template_part()</code> prints the password
+form in place of the first <code>partials/job/…</code> template other
+than <code>job_closed</code>. A <code>single-job.php</code> without
+these partials gets the form in the footer, so the theme has to call
+<code>wp_footer()</code>; to place it yourself, use
+<code>echo get_the_password_form();</code>.</li>
+</ul>
 <h3 id="how-to-overwrite-functional-libraries">How to overwrite
 functional libraries?</h3>
 <div class="sourceCode" id="cb2"><pre

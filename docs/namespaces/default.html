@@ -239,7 +239,7 @@
             <dt class="phpdocumentor-table-of-contents__entry -constant -public">
     <a class="" href="namespaces/default.html#constant_JPKCOM_ACFJOBS_VERSION">JPKCOM_ACFJOBS_VERSION</a>
     <span>
-        &nbsp;: mixed&nbsp;= &#039;1.5.11&#039;                            </span>
+        &nbsp;: mixed&nbsp;= &#039;1.5.12&#039;                            </span>
 </dt>
 
     </dl>
@@ -665,6 +665,13 @@
                                 &nbsp;: mixed    </span>
 </dt>
 <dd>Hide a field value when ACF formats it for display</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_hide_thumbnail_id">jpkcom_acf_jobs_hide_thumbnail_id()</a>
+    <span>
+                                &nbsp;: mixed    </span>
+</dt>
+<dd>Hide the featured image of a locked job, company or location</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_password_form_fallback">jpkcom_acf_jobs_password_form_fallback()</a>
@@ -1446,7 +1453,7 @@ check costs no query.</p>
     <span class="phpdocumentor-signature__visibility">public</span>
         <span class="phpdocumentor-signature__type">mixed</span>
     <span class="phpdocumentor-signature__name">JPKCOM_ACFJOBS_VERSION</span>
-    = <span class="phpdocumentor-signature__default-value">&#039;1.5.11&#039;</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;1.5.12&#039;</span>
 </code>
 
 
@@ -5444,7 +5451,7 @@ Includes proper ARIA labels and accessible markup.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/password-protection.php"><a href="files/includes-password-protection.html"><abbr title="includes/password-protection.php">password-protection.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">38</span>
+    <span class="phpdocumentor-element-found-in__line">39</span>
 
     </aside>
 
@@ -5457,8 +5464,8 @@ Includes proper ARIA labels and accessible markup.</p>
 
         <section class="phpdocumentor-description"><p>True for a job, company or location whose password the visitor has not
 entered. As for the post content, editors need the password on the website
-too; in wp-admin, AJAX and REST everybody who can edit the post reads its
-fields without it. Cron and WP-CLI always do.</p>
+too; in wp-admin, AJAX, REST and XML-RPC everybody who can edit the post reads
+its fields without it. Cron and WP-CLI always do.</p>
 </section>
 
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
@@ -5509,7 +5516,7 @@ fields without it. Cron and WP-CLI always do.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/password-protection.php"><a href="files/includes-password-protection.html"><abbr title="includes/password-protection.php">password-protection.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">83</span>
+    <span class="phpdocumentor-element-found-in__line">84</span>
 
     </aside>
 
@@ -5592,6 +5599,81 @@ the inputs of acf_form()), and what is hidden from it there it deletes.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_hide_thumbnail_id">
+        jpkcom_acf_jobs_hide_thumbnail_id()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_hide_thumbnail_id" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/password-protection.php"><a href="files/includes-password-protection.html"><abbr title="includes/password-protection.php">password-protection.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">129</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Hide the featured image of a locked job, company or location</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_hide_thumbnail_id</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$thumbnail_id</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+
+        <section class="phpdocumentor-description"><p>It is no ACF field, so the filter above does not reach it. Filtering the ID
+covers the template functions, also in a theme's own templates, and the image
+in core's REST and oEmbed answers. Whoever can edit the post must still
+get the ID in wp-admin, REST and XML-RPC: a client that reads no image and
+saves the post deletes the stored one.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$thumbnail_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Attachment ID, or false.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">null</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post object, post ID or null.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_hide_thumbnail_id_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_hide_thumbnail_id_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.5.12</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">mixed</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>0 for a hidden image, the given value otherwise.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_password_form_fallback">
         jpkcom_acf_jobs_password_form_fallback()
         <a href="namespaces/default.html#function_jpkcom_acf_jobs_password_form_fallback" class="headerlink"><i class="fas fa-link"></i></a>
@@ -5600,7 +5682,7 @@ the inputs of acf_form()), and what is hidden from it there it deletes.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/password-protection.php"><a href="files/includes-password-protection.html"><abbr title="includes/password-protection.php">password-protection.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">125</span>
+    <span class="phpdocumentor-element-found-in__line">151</span>
 
     </aside>
 
@@ -6124,8 +6206,8 @@ for job, job_company, and job_location post types (single and archive views).</p
         <section class="phpdocumentor-description"><p>Similar to WordPress get_template_part() but uses the plugin's
 template hierarchy system. Useful for loading reusable template partials.</p>
 <p>Example usage:
-jpkcom_acf_jobs_get_template_part('partials/job/company');
-jpkcom_acf_jobs_get_template_part('partials/job/company', 'detailed');</p>
+jpkcom_acf_jobs_get_template_part('partials/job/job_company');
+jpkcom_acf_jobs_get_template_part('partials/job/job_company', 'detailed');</p>
 </section>
 
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
@@ -6135,7 +6217,7 @@ jpkcom_acf_jobs_get_template_part('partials/job/company', 'detailed');</p>
                 : <span class="phpdocumentor-argument-list__argument__type">string</span>
                             </dt>
             <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Template slug (e.g., 'partials/job/company').</p>
+                    <section class="phpdocumentor-description"><p>Template slug (e.g., 'partials/job/job_company').</p>
 </section>
 
             </dd>
@@ -6367,6 +6449,7 @@ jpkcom_acf_jobs_get_template_part('partials/job/company', 'detailed');</p>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_get_schema_job_posting">jpkcom_acf_jobs_get_schema_job_posting()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_get_template_part">jpkcom_acf_jobs_get_template_part()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_hide_field_value">jpkcom_acf_jobs_hide_field_value()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_hide_thumbnail_id">jpkcom_acf_jobs_hide_thumbnail_id()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_image_sizes_to_selector">jpkcom_acf_jobs_image_sizes_to_selector()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_job_type_choices">jpkcom_acf_jobs_job_type_choices()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_locate_template">jpkcom_acf_jobs_locate_template()</a></li>

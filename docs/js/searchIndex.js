@@ -601,6 +601,11 @@ Search.appendIndex(
             "summary": "Hide\u0020a\u0020field\u0020value\u0020when\u0020ACF\u0020formats\u0020it\u0020for\u0020display",
             "url": "namespaces/default.html#function_jpkcom_acf_jobs_hide_field_value"
         },                {
+            "fqsen": "\\jpkcom_acf_jobs_hide_thumbnail_id\u0028\u0029",
+            "name": "jpkcom_acf_jobs_hide_thumbnail_id",
+            "summary": "Hide\u0020the\u0020featured\u0020image\u0020of\u0020a\u0020locked\u0020job,\u0020company\u0020or\u0020location",
+            "url": "namespaces/default.html#function_jpkcom_acf_jobs_hide_thumbnail_id"
+        },                {
             "fqsen": "\\jpkcom_acf_jobs_password_form_fallback\u0028\u0029",
             "name": "jpkcom_acf_jobs_password_form_fallback",
             "summary": "Print\u0020the\u0020password\u0020form\u0020on\u0020a\u0020locked\u0020single\u0020job\u0020that\u0020has\u0020not\u0020shown\u0020it\u0020yet",
