@@ -113,6 +113,8 @@ $GLOBALS['posts'] = [
 	5 => new WP_Post( 5, 'job_company', 'Locked company', 'right' ),
 	6 => new WP_Post( 6, 'page', 'Locked page', 'right' ),
 	7 => new WP_Post( 7, 'job_location', 'Locked location', 'right' ),
+	8 => new WP_Post( 8, 'revision', 'Locked job' ), // Of job 2. Core copies no password to a revision.
+	9 => new WP_Post( 9, 'revision', 'Open job' ),   // Of job 1.
 ];
 
 $GLOBALS['post']    = null;
@@ -129,6 +131,9 @@ function get_post( mixed $post = null ): ?WP_Post {
 function post_password_required( mixed $post = null ): bool {
 	$post = get_post( $post );
 	return $post !== null && $post->post_password !== '' && $post->post_password !== $GLOBALS['cookie'];
+}
+function wp_is_post_revision( int $post_id ): int|false {
+	return [ 8 => 2, 9 => 1 ][ $post_id ] ?? false;
 }
 function get_the_password_form( mixed $post = 0 ): string {
 	return apply_filters( 'the_password_form', '<form class="post-password-form"><input name="post_password"></form>', get_post( $post ), '' );
@@ -214,6 +219,8 @@ $GLOBALS['meta']  = [
 	5 => [ 'job_company_url' => [ 'url' => 'https://SECRET-company.example/' ] ],
 	6 => [ 'other' => 'other plugin' ],
 	7 => [ 'job_location_street' => 'SECRET-street' ],
+	8 => $fields,
+	9 => $fields,
 ];
 $GLOBALS['store'] = [];
 
@@ -514,6 +521,8 @@ request();
 $GLOBALS['store']['2:job_short_description'] = 'SECRET-summary';
 chk( 'a value ACF stored earlier in the request does not come back', ! get_field( 'job_short_description', 2 ) );
 chk( 'the ID form "post_2" is hidden too', ! get_field( 'job_short_description', 'post_2' ) );
+chk( 'a revision of a locked job is hidden too', ! get_field( 'job_short_description', 8 ) );
+chk( 'a revision of an open job is not', get_field( 'job_short_description', 9 ) === 'SECRET-summary' );
 chk( 'a locked company hides its fields', ! get_field( 'job_company_url', 5 ) );
 chk( 'a locked location hides its fields', ! get_field( 'job_location_street', 7 ) );
 chk( 'fields of other post types are left alone', get_field( 'other', 6 ) === 'other plugin' );

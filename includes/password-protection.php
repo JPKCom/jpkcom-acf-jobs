@@ -37,6 +37,9 @@ if ( ! defined( constant_name: 'ABSPATH' ) ) {
  */
 function jpkcom_acf_jobs_fields_hidden( int $post_id ): bool {
 
+    // A revision has fields of its own but no password: its job decides.
+    $post_id = wp_is_post_revision( $post_id ) ?: $post_id;
+
     if ( ! in_array( needle: get_post_type( $post_id ), haystack: [ 'job', 'job_company', 'job_location' ], strict: true ) ) {
 
         return false;
