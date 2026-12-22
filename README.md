@@ -45,7 +45,7 @@ A plugin to provide a job application tool for ACF Pro.
 
 The following plugins are **required** for this plugin to work:
 
-- [Advanced Custom Fields Pro](https://www.advancedcustomfields.com/) (v6.0+)
+- [Advanced Custom Fields Pro](https://www.advancedcustomfields.com/) 6.8.11 or newer; on WordPress 7.2 and newer 6.8.13.1 or newer. With an older version the plugin keeps working and shows a notice on the Plugins and Updates screens: before 6.8.11 authors could link their own entry to an entry they are not allowed to edit, and before 6.8.13.1 WordPress 7.2 permanently damages the links in text fields when an entry is saved
 - [ACF Quick Edit Fields](https://wordpress.org/plugins/acf-quickedit-fields/) (for inline editing)
 
 **Optional:**
@@ -71,11 +71,8 @@ The documentation includes detailed information about all functions, classes, ho
 ### Get Template Parts
 
 ```php
-// Plugin: your theme's copy, the mu-plugin override or the plugin's own file. Use this one.
+// Your theme's copy, the mu-plugin override or the plugin's own file.
 jpkcom_acf_jobs_get_template_part( 'partials/job/job_company' );
-// Native WordPress: finds only a copy in your theme, and does not replace it with the
-// password form on a password-protected job.
-get_template_part( 'jpkcom-acf-jobs/partials/job/job_company' );
 ```
 
 ### Shortcodes
@@ -103,6 +100,18 @@ jpkcom_render_acf_fields();
 ```
 
 Prints nothing while the post is password-protected and the visitor has not entered the password.
+
+### Unpublished companies, locations and jobs (since 1.6.0)
+
+A job shows only those of its companies and locations that are **published**. Drafts, private, pending, scheduled and
+trashed entries are left out on the website: on the job page, in the archive, in the shortcodes and in the structured
+data, also in your theme's own copies of the templates. The same applies to the list of jobs of a company or location.
+The link itself stays stored and is still shown in the editor; as soon as the entry is published, it appears again.
+
+- Editors and previews see the same as visitors. To check a job with a new company, publish the company first.
+- In your own code this applies to `get_field()` for the fields `job_company`, `job_location`, `job_company_jobs` and
+  `job_location_jobs`: the list contains published posts only and can be empty. Read the stored IDs with
+  `get_field( 'job_company', $post_id, false )`.
 
 ### Password-protected jobs, companies and locations (since 1.5.10)
 
@@ -352,9 +361,9 @@ This is useful when you want to use shortcodes to display jobs on custom pages i
 ### Prerequisites
 
 Before installing this plugin, ensure you have:
-- WordPress 6.9 or higher
+- WordPress 7.0 or higher
 - PHP 8.3 or higher
-- [Advanced Custom Fields Pro](https://www.advancedcustomfields.com/) installed and activated
+- [Advanced Custom Fields Pro](https://www.advancedcustomfields.com/) 6.8.11 or higher (6.8.13.1 or higher on WordPress 7.2+) installed and activated
 - [ACF Quick Edit Fields](https://wordpress.org/plugins/acf-quickedit-fields/) installed and activated
 
 ### Method 1: Upload via WordPress Admin (Recommended)
@@ -411,10 +420,13 @@ This plugin is **network-compatible**. To install on a multisite network:
 2. Go to **Network Admin → Plugins**
 3. Click **Network Activate** to enable on all sites, or activate individually per site
 
+Each site adds the addresses of the job pages by itself on its next visit (since 1.6.0). If something else on the site
+removes them again, the plugin tries once a day.
+
 ### Troubleshooting Installation
 
 **Issue: Plugin fails to activate**
-- Ensure PHP 8.3+ and WordPress 6.9+ requirements are met
+- Ensure PHP 8.3+ and WordPress 7.0+ requirements are met
 - Check that ACF Pro is installed and activated first
 
 **Issue: No Jobs menu in admin**
@@ -427,6 +439,18 @@ This plugin is **network-compatible**. To install on a multisite network:
 
 
 ## Changelog
+
+### 1.6.0 (unreleased)
+* Changed: companies and locations that are not published no longer appear on the website. Until now a company or location that was a draft, private or in the trash was still shown on every job linked to it, with logo, website and address, and in the structured data for search engines. **If a company or location is missing after the update, it is not published: open it and publish it.** The link is not lost, and nothing changes in the editor. If a job has no published company left, its structured data calls the employer "confidential", as for a job without a company
+* Changed: the page of an entry in the embed format (`/embed/`, which other websites show as a preview) is WordPress' own small card again. Until now it contained the complete job page
+* Changed: the `jpkcom_acf_jobs_final_template` filter now also runs for the single and archive pages of this plugin, as the README always described. Until now it was skipped exactly there. **If your site contains code for this filter that never had an effect, check it before you update**
+* Fixed: with `WP_DEBUG` switched on, parts of the pages were missing: templates of your theme that load the plugin's partials stayed empty there, and the shortcodes used a reduced layout or showed nothing
+* Fixed: on a multisite network the job pages of all sites but one answered 404 after the network activation, until somebody saved the permalinks on each site. Every site now repairs this itself, also sites that have been affected for a long time
+* Fixed: with WPML, finishing a translation copied hidden data of other plugins from the original into the translation, for example its SEO title, and could damage it. Only the field keys of ACF are copied now. Data that was copied before stays as it is
+* Fixed: `jpkcom_render_acf_fields()` stopped the page with an error for fields that return terms, posts or users. It now shows their names
+* Removed: the function `acf_get_field_label()`, whose name belongs to ACF. The plugin never used it; use `jpkcom_get_acf_field_label()`
+* Added: a notice on the Plugins and Updates screens when ACF Pro is older than 6.8.11, or older than 6.8.13.1 on WordPress 7.2. Older versions let authors link entries they are not allowed to edit, and on WordPress 7.2 they permanently damage links in text fields when an entry is saved. The plugin itself keeps working
+* Docs: ACF Pro 6.8.11 and WordPress 7.0 are named as the minimum; the example for template parts with `get_template_part()` is gone, because that function never found the plugin's own files
 
 ### 1.5.12
 * Security: the featured image of a password-protected job, company or location is now hidden until the password is entered, like its fields. Until now only the plugin's own templates left it out. Themes with their own copies of the templates from before 1.5.10 still showed it, and the entry's own answer in WordPress' REST API and the preview for embeds still named it. The image file itself is not protected: its address opens it without a password, and the media list of WordPress' REST API still shows it, as for every uploaded file
