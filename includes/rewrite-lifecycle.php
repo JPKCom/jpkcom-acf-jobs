@@ -175,10 +175,11 @@ if ( ! function_exists( 'jpkcom_acfjobs_apply_rewrite_flush' ) ) {
 		}
 
 		// Through the flag, so that parallel requests flush too until the rules
-		// are written.
+		// are written. The flag first: a request that saw only the time of the
+		// attempt would neither flush nor have the rules.
 		if ( '1' !== $flag && jpkcom_acfjobs_may_repair_rewrites() ) {
-			update_option( JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION, time(), true );
 			update_option( JPKCOM_ACFJOBS_FLUSH_OPTION, '1', true );
+			update_option( JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION, time(), true );
 			$flag = '1';
 		}
 

@@ -224,6 +224,8 @@ if ( function_exists( $fn( 'rewrite_objects' ) ) ) {
 	chk_flush( 'multisite: a site without any flag flushes', true, $flushed( $site( $without ) ) );
 	chk_flush( 'multisite: a site that already stored 0 flushes', true, $flushed( $site( $without + [ $opt => '0' ] ) ) );
 	check( 'multisite: through the flag, so a parallel request flushes too', '1' === $GLOBALS['opts'][ $opt ] );
+	$writes = array_values( array_filter( $GLOBALS['calls'], static fn( $c ) => str_starts_with( $c, 'update_option:' ) ) );
+	check( 'multisite: the flag is written before the time of the attempt, no request in between is left out', "update_option:{$opt}=1" === ( $writes[0] ?? '' ) && str_starts_with( $writes[1] ?? '', "update_option:{$attempt}=" ), json_encode( $writes ) );
 	check( 'multisite: the time of the attempt is stored, autoloaded', time() - ( $GLOBALS['opts'][ $attempt ] ?? 0 ) < 5 && true === ( $GLOBALS['autoload'][ $attempt ] ?? null ) );
 	chk_flush( 'multisite: a site that has its rule does not flush', false, $flushed( $site( $with + [ $opt => '0' ] ) ) );
 	chk_flush( 'multisite: the rule with the prefix of another site does not count', true, $flushed( $site( [ 'rewrite_rules' => [ 'blog/' . $own => 'index.php?job=$matches[1]&page=$matches[2]' ], $opt => '0' ] ) ) );
