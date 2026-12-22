@@ -59,6 +59,13 @@ the permalinks were saved by hand. Not new in 7.2.
   `alloptions` and `rewrite_rules` cache entries so they reload from the database. Without both
   fixes 31 of 40 requests fired in parallel right after the activation answered 404 (measured for
   `jpkcom-acf-references`); with them 0 of 40 for both CPT plugins, and 0 of 40 at 8 in parallel.
+- **Multisite repairs itself (since 1.6.0).** The activation hook runs on one site only, so after a network
+  activation every other site answered 404. On multisite `jpkcom_acfjobs_may_repair_rewrites()` compares
+  the stored rules with this site's own rule for a single `job` (built by core, so it has the site's own
+  front: a new site inherits `blog/job/…` from the main site) and asks for one flush through the flag above.
+  At most once a day (`jpkcom_acfjobs_flush_attempt`) plus once after each activation (network option
+  `jpkcom_acfjobs_activated`), because a site whose own code removes the rule would otherwise flush on every
+  request. Not in WP-CLI, where `--skip-plugins` would drop the rules of others. Single sites are unchanged.
 - **Deactivation** (`jpkcom_acfjobs_deactivate_rewrites()`) unregisters the plugin's taxonomies and post
   types (`jpkcom_acfjobs_rewrite_objects()`) before it flushes; they are still registered in that request, so a plain
   flush would write their rules again. Core and foreign objects stay.
@@ -126,6 +133,43 @@ the REST output of a page holding the shortcode (measured on 7.2).
 - Tests: `tests/test-password-protection.php` renders the real templates in one process per mode (plugin,
   debug templates, two themes in `tests/fixtures/`, WP-CLI, XML-RPC). Red against 1.5.9.
 
+### Unpublished related posts (since 1.6.0)
+
+`includes/unpublished-relations.php`. The site owner decided it: a draft, private, pending, scheduled or trashed
+company or location is not shown on the website, not even to editors or in a preview.
+
+- On `acf/format_value` only (5: drop unpublished IDs before ACF turns them into posts; 20: `[]` instead of
+  `false` for an empty list). **Never in a load or update hook:** what is hidden there is deleted by the next save.
+- Not on the screens of wp-admin; AJAX, `admin-post.php` and REST are filtered, they answer visitors too.
+- Works on every ACF version; do not replace it with ACF's own filters, which exist only since 6.8.11.
+- Loaded directly, not replaceable by a theme. Tests: `tests/test-unpublished-relations.php`.
+
+### ACF Pro: boundaries (since 1.6.0)
+
+- **Do not build on `job_company_jobs` and `job_location_jobs`.** Since 6.8.11 ACF writes the other side of a two-way
+  relation only if the user may edit that post, so these lists can lack entries an author saved. Do not switch the
+  check off through `acf/bidirectional/can_update_target`: authors could change posts they may not edit.
+- **Keep `show_in_rest` at 0** for the field groups: the values would become public over REST and in ACF's own
+  abilities, without the rules for expired, protected and unpublished entries. Do not import `.ht.acf-json` on a live
+  site; the groups come from PHP. Whether ACF's abilities are on is the site's decision.
+- **No unprefixed functions:** `acf_get_field_label()` collided with ACF's own function (`tests/test-conventions.php`).
+- `includes/acf-version-notice.php` is the same function in both CPT plugins, so the notice appears once. It never
+  blocks anything.
+- `jpkcom_render_acf_fields()` must stay the same in `jpkcom-acf-jobs` and `jpkcom-acf-references`: with both active,
+  the copy of `jpkcom-acf-jobs` runs.
+
+### State of a job (since 1.6.0)
+
+`includes/job-state.php` holds one answer each for the redirects, the structured data, the templates, the sitemaps and
+the abilities. Loaded directly, because a theme can replace the files that call it one by one.
+
+- **Redirects:** expiry first (`template_redirect` 9), then `job_url` (10). `mailto:` and `tel:` never redirect; the page
+  shows them as a button.
+- **Expired jobs** are left out of the lists, the site search, the previous/next links and the sitemaps of WordPress,
+  Rank Math and Yoast SEO. The sitemaps use only the expiry clause: a job without a `job_featured` row is in no list,
+  but its page works. Rank Math's stored sitemap is renewed once a day (`jpkcom_acf_jobs_sitemap_day`).
+- `jpkcom_acf_jobs_data_text()` decodes entities for JSON. Escape its result before printing it as HTML.
+
 ### Template System
 
 Templates in `templates/` directory with debug versions in `debug-templates/` (loaded when `WP_DEBUG` is true).
@@ -135,11 +179,13 @@ Templates in `templates/` directory with debug versions in `debug-templates/` (l
 1. Child theme: `/wp-content/themes/your-child-theme/jpkcom-acf-jobs/`
 2. Parent theme: `/wp-content/themes/your-theme/jpkcom-acf-jobs/`
 3. MU plugin: `/wp-content/mu-plugins/jpkcom-acf-jobs-overrides/templates/`
-4. Plugin: `/wp-content/plugins/jpkcom-acf-jobs/templates/` (or `debug-templates/` if `WP_DEBUG`)
+4. Plugin: `/wp-content/plugins/jpkcom-acf-jobs/templates/`; with `WP_DEBUG` first `debug-templates/`, then `templates/`
+
+The embed view (`/embed/`) is left to WordPress. The `*_final_template` filter runs for single and archive pages too.
 
 Key templates:
 - `single-job.php`, `single-job_company.php`, `single-job_location.php`
-- `archive-job.php`, `archive-job_company.php`, `archive-job_location.php`
+- `archive-job.php` (companies and locations have no archive, on purpose: the redirects keep visitors away from them)
 - `partials/job/*.php` - reusable job components
 - `shortcodes/list.php`, `shortcodes/attributes.php` - shortcode templates
 
@@ -185,6 +231,10 @@ Template loading:
 ### Schema.org Integration
 
 `includes/schema.php` generates JobPosting JSON-LD structured data for job posts. Function `jpkcom_acf_jobs_get_schema_job_posting($post_id)` outputs complete Schema.org markup.
+
+- Nothing for a closed (`job_closed`), locked or non-job post.
+- No `directApply`; `applicationContact` only while the button is switched on.
+- `jobLocationType` only with a country. Never guess one: Google rejects or misplaces the job.
 
 ### Plugin Updates
 
@@ -633,7 +683,7 @@ subscriber that password in plaintext. And `job_company_jobs` / `job_location_jo
 back-references to every linked job regardless of status, so a generic read of a related record
 bypasses the entire visibility rule.
 
-**5. Never write `date( 'Y-m-d', strtotime( $x ) )`.** That is `schema.php:79`, and under
+**5. Never write `date( 'Y-m-d', strtotime( $x ) )`.** `schema.php` has it for `validThrough`, where ACF supplies the date, and under
 `strict_types` a `false` from `strtotime()` makes `date()` throw a `TypeError` — an uncaught fatal on
 the pre-7.0 floor this plugin used to declare, and a 500 on the 7.0 floor it declares now.
 `jpkcom_acf_jobs_normalise_date()` uses `DateTimeImmutable::createFromFormat()`
@@ -643,7 +693,7 @@ value makes `createFromFormat()` throw `ValueError`, and MySQL `longtext` stores
 
 **6. The detail-page rule is what makes `read` defensible.** `detail` is emitted only for a job whose
 detail page would actually render for an anonymous visitor. Three states suppress it, each mirroring a
-redirect in `redirects.php`: `job_url` set (`:32-86`), expired (`:132-173`), password-protected
+redirect in `redirects.php`: expired (checked first), `job_url` set (not `mailto:`/`tel:`), password-protected
 (excluded by the gate). For those jobs the salary, postal address, attributes, layout content and
 application data have **no public render path at all**, so emitting them would publish what the site
 has deliberately never shown. The compact record stays, with the reason.
