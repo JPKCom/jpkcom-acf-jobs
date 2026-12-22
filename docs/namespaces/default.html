@@ -212,10 +212,24 @@
 <dd>Maximum number of company or location records list-filters offers.</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -constant -public">
+    <a class="" href="namespaces/default.html#constant_JPKCOM_ACFJOBS_ACTIVATED_OPTION">JPKCOM_ACFJOBS_ACTIVATED_OPTION</a>
+    <span>
+        &nbsp;: mixed&nbsp;= &#039;jpkcom_acfjobs_activated&#039;                            </span>
+</dt>
+<dd>Network option with the time of the last activation on a multisite</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -constant -public">
     <a class="" href="namespaces/default.html#constant_JPKCOM_ACFJOBS_BASENAME">JPKCOM_ACFJOBS_BASENAME</a>
     <span>
         &nbsp;: mixed&nbsp;= \plugin_basename(__FILE__)                            </span>
 </dt>
+
+            <dt class="phpdocumentor-table-of-contents__entry -constant -public">
+    <a class="" href="namespaces/default.html#constant_JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION">JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION</a>
+    <span>
+        &nbsp;: mixed&nbsp;= &#039;jpkcom_acfjobs_flush_attempt&#039;                            </span>
+</dt>
+<dd>Option with the time a site of a multisite last tried to get its missing rule</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -constant -public">
     <a class="" href="namespaces/default.html#constant_JPKCOM_ACFJOBS_FLUSH_OPTION">JPKCOM_ACFJOBS_FLUSH_OPTION</a>
@@ -239,7 +253,7 @@
             <dt class="phpdocumentor-table-of-contents__entry -constant -public">
     <a class="" href="namespaces/default.html#constant_JPKCOM_ACFJOBS_VERSION">JPKCOM_ACFJOBS_VERSION</a>
     <span>
-        &nbsp;: mixed&nbsp;= &#039;1.5.12&#039;                            </span>
+        &nbsp;: mixed&nbsp;= &#039;1.6.0&#039;                            </span>
 </dt>
 
     </dl>
@@ -520,6 +534,13 @@
 <dd>get-job, behind the callback boundary</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_version_notice">jpkcom_acf_version_notice()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Ask for an ACF Pro update on the plugins and the updates screen</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_disable_archive_field">jpkcom_acf_jobs_disable_archive_field()</a>
     <span>
                                 &nbsp;: void    </span>
@@ -548,18 +569,18 @@
 <dd>Output Bootstrap 5 breadcrumb navigation</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_value_to_text">jpkcom_acf_value_to_text()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Turn any ACF value into plain text</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_render_acf_fields">jpkcom_render_acf_fields()</a>
     <span>
                                 &nbsp;: void    </span>
 </dt>
 <dd>Renders all ACF fields of a post with Bootstrap 5 markup and smart icons</dd>
-
-            <dt class="phpdocumentor-table-of-contents__entry -function -">
-    <a class="" href="namespaces/default.html#function_acf_get_field_label">acf_get_field_label()</a>
-    <span>
-                                &nbsp;: string    </span>
-</dt>
-<dd>Get ACF field label by field key or field name</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_get_acf_field_label">jpkcom_get_acf_field_label()</a>
@@ -574,6 +595,90 @@
                                 &nbsp;: string    </span>
 </dt>
 <dd>Convert timestamp to human-readable relative date string</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_data_text">jpkcom_acf_jobs_data_text()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Turn stored text into plain text for JSON</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_link_url">jpkcom_acf_jobs_link_url()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Read the address out of an ACF link value</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_redirect_target">jpkcom_acf_jobs_redirect_target()</a>
+    <span>
+                                &nbsp;: string|null    </span>
+</dt>
+<dd>Where the page of a job sends its visitors</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_contact_link">jpkcom_acf_jobs_contact_link()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, mixed&gt;|null    </span>
+</dt>
+<dd>The mail address or phone number set as the address of a job</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_date_is_past">jpkcom_acf_jobs_date_is_past()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Whether an expiry date is over</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_not_expired_clause">jpkcom_acf_jobs_not_expired_clause()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
+</dt>
+<dd>The meta query clause &quot;this job has not expired&quot;</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_not_expired_sql">jpkcom_acf_jobs_not_expired_sql()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>The same condition as SQL, for queries that take no meta query</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_sitemap_query_args">jpkcom_acf_jobs_sitemap_query_args()</a>
+    <span>
+                                &nbsp;: array&lt;string|int, mixed&gt;    </span>
+</dt>
+<dd>Leave expired jobs out of WordPress&#039; own sitemap</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_seo_sitemap_where">jpkcom_acf_jobs_seo_sitemap_where()</a>
+    <span>
+                                &nbsp;: mixed    </span>
+</dt>
+<dd>Leave expired jobs out of the sitemaps of Rank Math and Yoast SEO</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_renew_rank_math_sitemap">jpkcom_acf_jobs_renew_rank_math_sitemap()</a>
+    <span>
+                                &nbsp;: mixed    </span>
+</dt>
+<dd>Renew Rank Math&#039;s stored sitemap of the jobs once a day</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_search_where">jpkcom_acf_jobs_search_where()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Leave expired jobs out of the site search</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_adjacent_job_where">jpkcom_acf_jobs_adjacent_job_where()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Skip expired jobs in the links to the previous and the next job</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_build_job_query_args">jpkcom_acf_jobs_build_job_query_args()</a>
@@ -695,6 +800,20 @@
 <dd>Have the next request flush the rewrite rules (activation hook)</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acfjobs_rewrite_rule_missing">jpkcom_acfjobs_rewrite_rule_missing()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Whether the stored rules lack the rule for this site&#039;s single jobs</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acfjobs_may_repair_rewrites">jpkcom_acfjobs_may_repair_rewrites()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Whether this site of a multisite has to flush because its rule is missing</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_acfjobs_apply_rewrite_flush">jpkcom_acfjobs_apply_rewrite_flush()</a>
     <span>
                                 &nbsp;: void    </span>
@@ -723,6 +842,13 @@
 <dd>Generate Schema.org JobPosting JSON-LD for a single job post</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_schema_description">jpkcom_acf_jobs_schema_description()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>The description of a job for the structured data</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_locate_template">jpkcom_acf_jobs_locate_template()</a>
     <span>
                                 &nbsp;: string|false    </span>
@@ -748,6 +874,41 @@
                                 &nbsp;: void    </span>
 </dt>
 <dd>Load partial templates with full override support</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_is_public_relation">jpkcom_acf_jobs_is_public_relation()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Whether a field value is formatted for the website</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_hide_unpublished_related">jpkcom_acf_jobs_hide_unpublished_related()</a>
+    <span>
+                                &nbsp;: mixed    </span>
+</dt>
+<dd>Drop the IDs of unpublished posts before ACF turns them into posts</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_empty_related_list">jpkcom_acf_jobs_empty_related_list()</a>
+    <span>
+                                &nbsp;: mixed    </span>
+</dt>
+<dd>Return an empty list when no published post is left</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_copy_acf_field_keys">jpkcom_acf_jobs_copy_acf_field_keys()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Copy the ACF field keys a translation does not have yet</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_wpml_translation_saved">jpkcom_acf_jobs_wpml_translation_saved()</a>
+    <span>
+                                &nbsp;: void    </span>
+</dt>
+<dd>Copy the field keys when WPML has finished or saved a translation</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_acfjobs_textdomain">jpkcom_acfjobs_textdomain()</a>
@@ -1296,6 +1457,54 @@ defect for non-ASCII callers only.</p>
         
     </article>
                     <article class="phpdocumentor-element -constant -public ">
+    <h4 class="phpdocumentor-element__name" id="constant_JPKCOM_ACFJOBS_ACTIVATED_OPTION">
+        JPKCOM_ACFJOBS_ACTIVATED_OPTION
+        <a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_ACTIVATED_OPTION" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">66</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Network option with the time of the last activation on a multisite</p>
+
+    
+    <code class="phpdocumentor-signature phpdocumentor-code ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+        <span class="phpdocumentor-signature__type">mixed</span>
+    <span class="phpdocumentor-signature__name">JPKCOM_ACFJOBS_ACTIVATED_OPTION</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;jpkcom_acfjobs_activated&#039;</span>
+</code>
+
+
+        <section class="phpdocumentor-description"><p>An activation allows every site a new attempt: its rules may have been
+rebuilt without the plugin in the meantime.</p>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="constant_JPKCOM_ACFJOBS_ACTIVATED_OPTION_tags">
+        Tags
+        <a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_ACTIVATED_OPTION_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+        
+    </article>
+                    <article class="phpdocumentor-element -constant -public ">
     <h4 class="phpdocumentor-element__name" id="constant_JPKCOM_ACFJOBS_BASENAME">
         JPKCOM_ACFJOBS_BASENAME
         <a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_BASENAME" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1326,6 +1535,51 @@ defect for non-ASCII callers only.</p>
         
     </article>
                     <article class="phpdocumentor-element -constant -public ">
+    <h4 class="phpdocumentor-element__name" id="constant_JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION">
+        JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION
+        <a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">54</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Option with the time a site of a multisite last tried to get its missing rule</p>
+
+    
+    <code class="phpdocumentor-signature phpdocumentor-code ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+        <span class="phpdocumentor-signature__type">mixed</span>
+    <span class="phpdocumentor-signature__name">JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;jpkcom_acfjobs_flush_attempt&#039;</span>
+</code>
+
+
+    
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="constant_JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION_tags">
+        Tags
+        <a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+        
+    </article>
+                    <article class="phpdocumentor-element -constant -public ">
     <h4 class="phpdocumentor-element__name" id="constant_JPKCOM_ACFJOBS_FLUSH_OPTION">
         JPKCOM_ACFJOBS_FLUSH_OPTION
         <a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_FLUSH_OPTION" class="headerlink"><i class="fas fa-link"></i></a>
@@ -1335,7 +1589,7 @@ defect for non-ASCII callers only.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">41</span>
+    <span class="phpdocumentor-element-found-in__line">45</span>
 
     </aside>
 
@@ -1453,7 +1707,7 @@ check costs no query.</p>
     <span class="phpdocumentor-signature__visibility">public</span>
         <span class="phpdocumentor-signature__type">mixed</span>
     <span class="phpdocumentor-signature__name">JPKCOM_ACFJOBS_VERSION</span>
-    = <span class="phpdocumentor-signature__default-value">&#039;1.5.12&#039;</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;1.6.0&#039;</span>
 </code>
 
 
@@ -3423,7 +3677,7 @@ different shape.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2317</span>
+    <span class="phpdocumentor-element-found-in__line">2331</span>
 
     </aside>
 
@@ -3492,7 +3746,7 @@ job IDs rather than from one query per value.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2687</span>
+    <span class="phpdocumentor-element-found-in__line">2701</span>
 
     </aside>
 
@@ -3592,7 +3846,7 @@ is an uncaught fatal on the declared 6.9 floor.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3470</span>
+    <span class="phpdocumentor-element-found-in__line">3487</span>
 
     </aside>
 
@@ -3671,7 +3925,7 @@ the rule it reports on.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3573</span>
+    <span class="phpdocumentor-element-found-in__line">3581</span>
 
     </aside>
 
@@ -3692,25 +3946,17 @@ listing has a page like any other and keeps its detail block.</p>
 <p>Three states answer false, and each of them is a redirect in
 includes/redirects.php:</p>
 <ol>
-<li>job_url is set — :32-86 sends every caller without manage_options to that
-target with a 307 before single-job.php runs.</li>
-<li>The job has expired — :132-173 sends every caller without edit_post to the
-job archive with a 307.</li>
+<li>The job has expired — every caller without edit_post is sent to the job
+archive with a 307.</li>
+<li>job_url is set to a web address — every caller without manage_options is
+sent to that target with a 307 before single-job.php runs. A mail address or
+phone number does not redirect, the page shows it.</li>
 <li>The post carries a password — no public page in any meaningful sense, and
 the reader's own gate refuses such a job outright.</li>
 </ol>
-<p>The job_url test mirrors redirects.php literally: ! empty() on the RAW value,
-NOT the trimmed value the reader compares. A url of &quot;   &quot; is not empty, so
-the site really does redirect to it, while a reader that trims first
-concludes the job does not redirect at all and returns everything. That
-difference is the whole reason this predicate exists as a second, independent
-decision rather than as a comment on the reader.</p>
-<p>The expiry test deliberately does NOT mirror redirects.php literally.
-redirects.php compares the stored value against a Y-m-d today as strings, and
-ACF hands out Ymd whenever the field's key reference row is missing — the
-state includes/wpml-acf-field-keys-fix.php exists to repair — so '20251130'
-&lt; '2026-01-15' holds only by accident of the same leading digits. The shared
-normaliser is used instead, which is also what the visibility rule compares.</p>
+<p>The job_url test is the function redirects.php uses. The expiry test is stricter
+than the one there: a value the shared normaliser cannot read withholds, see
+below.</p>
 <p>Nothing here throws for any input, and a false is always the safe answer: the
 caller may only ever narrow what it emits on the strength of it.</p>
 </section>
@@ -3763,7 +4009,7 @@ caller may only ever narrow what it emits on the strength of it.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3695</span>
+    <span class="phpdocumentor-element-found-in__line">3703</span>
 
     </aside>
 
@@ -3849,7 +4095,7 @@ block, never add one, so this is a narrowing and never a disclosure.</li>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3925</span>
+    <span class="phpdocumentor-element-found-in__line">3933</span>
 
     </aside>
 
@@ -3895,7 +4141,7 @@ loses the race.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3976</span>
+    <span class="phpdocumentor-element-found-in__line">3984</span>
 
     </aside>
 
@@ -3939,7 +4185,7 @@ checked rather than assumed.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">4043</span>
+    <span class="phpdocumentor-element-found-in__line">4051</span>
 
     </aside>
 
@@ -4031,7 +4277,7 @@ site owner wants published; it goes to the log instead.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">4080</span>
+    <span class="phpdocumentor-element-found-in__line">4088</span>
 
     </aside>
 
@@ -4091,7 +4337,7 @@ site owner wants published; it goes to the log instead.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">4098</span>
+    <span class="phpdocumentor-element-found-in__line">4106</span>
 
     </aside>
 
@@ -4151,7 +4397,7 @@ site owner wants published; it goes to the log instead.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">4116</span>
+    <span class="phpdocumentor-element-found-in__line">4124</span>
 
     </aside>
 
@@ -4201,6 +4447,49 @@ site owner wants published; it goes to the log instead.</p>
 
             </section>
 
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_version_notice">
+        jpkcom_acf_version_notice()
+        <a href="namespaces/default.html#function_jpkcom_acf_version_notice" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/acf-version-notice.php"><a href="files/includes-acf-version-notice.html"><abbr title="includes/acf-version-notice.php">acf-version-notice.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">36</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Ask for an ACF Pro update on the plugins and the updates screen</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_version_notice</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+        <section class="phpdocumentor-description"><p>Only for users who can update plugins. It cannot be dismissed and goes away
+with the update.</p>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_version_notice_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_version_notice_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+    
 </article>
                     <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_disable_archive_field">
@@ -4291,7 +4580,7 @@ site owner wants published; it goes to the log instead.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/admin-pages.php"><a href="files/includes-admin-pages.html"><abbr title="includes/admin-pages.php">admin-pages.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">150</span>
+    <span class="phpdocumentor-element-found-in__line">152</span>
 
     </aside>
 
@@ -4387,6 +4676,70 @@ site owner wants published; it goes to the log instead.</p>
 
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_value_to_text">
+        jpkcom_acf_value_to_text()
+        <a href="namespaces/default.html#function_jpkcom_acf_value_to_text" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">29</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Turn any ACF value into plain text</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_value_to_text</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>Taxonomy, post object and user fields return objects, which cannot be cast
+to a string. An object of an unknown class gives an empty text rather than
+its properties: those of a user or a post contain data nobody should see.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$value</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Value of a field, or a part of it.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_value_to_text_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_value_to_text_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Unescaped text; the parts of a list separated by commas.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_render_acf_fields">
         jpkcom_render_acf_fields()
         <a href="namespaces/default.html#function_jpkcom_render_acf_fields" class="headerlink"><i class="fas fa-link"></i></a>
@@ -4395,7 +4748,7 @@ site owner wants published; it goes to the log instead.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">36</span>
+    <span class="phpdocumentor-element-found-in__line">78</span>
 
     </aside>
 
@@ -4414,7 +4767,11 @@ site owner wants published; it goes to the log instead.</p>
 <li>True/False: Badge indicators</li>
 <li>Repeater: Responsive tables</li>
 <li>Groups: Nested definition lists</li>
+<li>Taxonomies and other objects: their name</li>
 </ul>
+<p>Prints nothing for a post whose password the visitor has not entered.</p>
+<p>jpkcom-acf-jobs and jpkcom-acf-references both contain this function, and the
+one loaded first is used for both. Keep the two copies identical.</p>
 </section>
 
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
@@ -4457,69 +4814,6 @@ site owner wants published; it goes to the log instead.</p>
     
 </article>
                     <article class="phpdocumentor-element -function - ">
-    <h4 class="phpdocumentor-element__name" id="function_acf_get_field_label">
-        acf_get_field_label()
-        <a href="namespaces/default.html#function_acf_get_field_label" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">242</span>
-
-    </aside>
-
-        <p class="phpdocumentor-summary">Get ACF field label by field key or field name</p>
-
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-    <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">acf_get_field_label</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$field_key_or_name</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
-
-        <section class="phpdocumentor-description"><p>Attempts to retrieve the field label from ACF. If not found,
-returns a formatted fallback based on the field name/key.</p>
-</section>
-
-        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
-    <dl class="phpdocumentor-argument-list">
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$field_key_or_name</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Field key (e.g., 'field_abc123') or field name (e.g., 'job_title').</p>
-</section>
-
-            </dd>
-            </dl>
-
-    
-    <h5 class="phpdocumentor-tag-list__heading" id="function_acf_get_field_label_tags">
-        Tags
-        <a href="namespaces/default.html#function_acf_get_field_label_tags" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h5>
-    <dl class="phpdocumentor-tag-list">
-                    <dt class="phpdocumentor-tag-list__entry">
-                <span class="phpdocumentor-tag__name">since</span>
-            </dt>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">1.0.0</span>
-                                                                                                        
-                                    </dd>
-                        </dl>
-
-            <section>
-        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
-        <span class="phpdocumentor-signature__response_type">string</span>
-                    &mdash;
-                <section class="phpdocumentor-description"><p>Field label or formatted fallback string.</p>
-</section>
-
-            </section>
-
-</article>
-                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_get_acf_field_label">
         jpkcom_get_acf_field_label()
         <a href="namespaces/default.html#function_jpkcom_get_acf_field_label" class="headerlink"><i class="fas fa-link"></i></a>
@@ -4528,7 +4822,7 @@ returns a formatted fallback based on the field name/key.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">284</span>
+    <span class="phpdocumentor-element-found-in__line">294</span>
 
     </aside>
 
@@ -4605,7 +4899,7 @@ returns a formatted fallback based on the field name/key.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">372</span>
+    <span class="phpdocumentor-element-found-in__line">382</span>
 
     </aside>
 
@@ -4662,6 +4956,828 @@ returns a formatted fallback based on the field name/key.</p>
         <span class="phpdocumentor-signature__response_type">string</span>
                     &mdash;
                 <section class="phpdocumentor-description"><p>Translated relative date string.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_data_text">
+        jpkcom_acf_jobs_data_text()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_data_text" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/job-state.php"><a href="files/includes-job-state.html"><abbr title="includes/job-state.php">job-state.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">34</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Turn stored text into plain text for JSON</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_data_text</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$text</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>Titles and terms come out of WordPress as HTML (&quot;Sales &amp; Marketing&quot;), and
+ACF stores &quot;&amp;&quot; for users without unfiltered_html. JSON is no HTML: a reader
+would show the entities. Never print the result without escaping it.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$text</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Stored text or HTML.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_data_text_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_data_text_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Plain text, empty for anything that is not a scalar.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_link_url">
+        jpkcom_acf_jobs_link_url()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_link_url" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/job-state.php"><a href="files/includes-job-state.html"><abbr title="includes/job-state.php">job-state.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">55</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Read the address out of an ACF link value</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_link_url</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$link</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$link</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Formatted value of a link field.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_link_url_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_link_url_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The address as it was entered, or an empty string.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_redirect_target">
+        jpkcom_acf_jobs_redirect_target()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_redirect_target" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/job-state.php"><a href="files/includes-job-state.html"><abbr title="includes/job-state.php">job-state.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">78</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Where the page of a job sends its visitors</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_redirect_target</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$job_url</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string|null</span></code>
+
+        <section class="phpdocumentor-description"><p>Null when the page is shown: no address is set, or one the browser cannot open
+as a page (mailto:, tel:), which the page shows as a link instead.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$job_url</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Formatted value of job_url.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_redirect_target_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_redirect_target_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                                <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">see</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                                                                    <span class="phpdocumentor-tag-link"><a href="namespaces/default.html#function_jpkcom_acf_jobs_contact_link"><abbr title="\jpkcom_acf_jobs_contact_link()">jpkcom_acf_jobs_contact_link()</abbr></a></span>
+                                                                
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string|null</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Absolute address, or null when the page does not redirect.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_contact_link">
+        jpkcom_acf_jobs_contact_link()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_contact_link" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/job-state.php"><a href="files/includes-job-state.html"><abbr title="includes/job-state.php">job-state.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">115</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The mail address or phone number set as the address of a job</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_contact_link</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$job_url</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;|null</span></code>
+
+    
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$job_url</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Formatted value of job_url.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_contact_link_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_contact_link_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;|null</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>[ 'title' =&gt; string, 'url' =&gt; string ], or null when job_url is anything else.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_date_is_past">
+        jpkcom_acf_jobs_date_is_past()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_date_is_past" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/job-state.php"><a href="files/includes-job-state.html"><abbr title="includes/job-state.php">job-state.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">152</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Whether an expiry date is over</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_date_is_past</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$date</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+        <section class="phpdocumentor-description"><p>A job is shown through its last day.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$date</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Value of job_expiry_date: Y-m-d, or Ymd where ACF returns the stored value.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_date_is_past_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_date_is_past_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>True when the date is before today in the site's timezone.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_not_expired_clause">
+        jpkcom_acf_jobs_not_expired_clause()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_not_expired_clause" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/job-state.php"><a href="files/includes-job-state.html"><abbr title="includes/job-state.php">job-state.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">191</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The meta query clause &quot;this job has not expired&quot;</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_not_expired_clause</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span></code>
+
+        <section class="phpdocumentor-description"><p>Part of the visibility rule in jpkcom_acf_jobs_build_job_query_args(), and all of
+the rule for a sitemap: a job without a job_featured row is in no list, but its
+page works.</p>
+<p>DO NOT SIMPLIFY IT. Two plausible cleanups each shrink the result set with no
+error and no log line:</p>
+<ol>
+<li>The NOT EXISTS clause looks redundant next to the empty-string clause. It is
+not: WP_Meta_Query rewrites every INNER JOIN to LEFT JOIN as soon as one NOT
+EXISTS clause is present. Remove it and every job that has no job_expiry_date
+row at all disappears from the list.</li>
+<li>The comparison looks like it could move to PHP. It cannot: ACF stores dates as
+Ymd, and the SQL side compares the raw column through type =&gt; 'DATE'. Measured
+on WP 7.0.2, CAST('20251130' AS DATE) yields '2025-11-30', so this comparison
+is correct as written; a PHP string comparison against the raw value would not
+be.</li>
+</ol>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_not_expired_clause_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_not_expired_clause_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Meta query clause.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_not_expired_sql">
+        jpkcom_acf_jobs_not_expired_sql()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_not_expired_sql" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/job-state.php"><a href="files/includes-job-state.html"><abbr title="includes/job-state.php">job-state.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">229</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The same condition as SQL, for queries that take no meta query</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_not_expired_sql</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$id_column</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>A subquery instead of a join, so it adds no rows and needs no second filter. It
+contains no percent sign: Rank Math and Yoast pass it through $wpdb-&gt;prepare().</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$id_column</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Column with the post ID in the outer query, never user input.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_not_expired_sql_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_not_expired_sql_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Condition with a leading AND.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_sitemap_query_args">
+        jpkcom_acf_jobs_sitemap_query_args()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_sitemap_query_args" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/job-state.php"><a href="files/includes-job-state.html"><abbr title="includes/job-state.php">job-state.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">254</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Leave expired jobs out of WordPress&#039; own sitemap</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_sitemap_query_args</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$args</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_type</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span></code>
+
+        <section class="phpdocumentor-description"><p>Their pages redirect to the archive.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$args</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>WP_Query arguments.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_type</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post type of this sitemap.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_sitemap_query_args_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_sitemap_query_args_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">array&lt;string|int, mixed&gt;</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Arguments with the expiry condition for jobs.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_seo_sitemap_where">
+        jpkcom_acf_jobs_seo_sitemap_where()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_seo_sitemap_where" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/job-state.php"><a href="files/includes-job-state.html"><abbr title="includes/job-state.php">job-state.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">284</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Leave expired jobs out of the sitemaps of Rank Math and Yoast SEO</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_seo_sitemap_where</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$where</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_type</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">''</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+
+        <section class="phpdocumentor-description"><p>Both replace WordPress' own sitemap and build their queries as SQL, one for the
+entries and one for the number of pages.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$where</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>SQL conditions. Yoast starts with false.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_type</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">''</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post type of this sitemap.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_seo_sitemap_where_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_seo_sitemap_where_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">mixed</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Conditions with the expiry condition for jobs.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_renew_rank_math_sitemap">
+        jpkcom_acf_jobs_renew_rank_math_sitemap()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_renew_rank_math_sitemap" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/job-state.php"><a href="files/includes-job-state.html"><abbr title="includes/job-state.php">job-state.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">316</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Renew Rank Math&#039;s stored sitemap of the jobs once a day</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_renew_rank_math_sitemap</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$enabled</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+
+        <section class="phpdocumentor-description"><p>Rank Math keeps a sitemap until a job is saved. A job expires without being
+saved. Rank Math asks this filter before it reads the stored file.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$enabled</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Whether Rank Math stores its sitemaps.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_renew_rank_math_sitemap_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_renew_rank_math_sitemap_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">mixed</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The given value.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_search_where">
+        jpkcom_acf_jobs_search_where()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_search_where" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/job-state.php"><a href="files/includes-job-state.html"><abbr title="includes/job-state.php">job-state.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">347</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Leave expired jobs out of the site search</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_search_where</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$where</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type"><abbr title="\WP_Query">WP_Query</abbr>&nbsp;</span><span class="phpdocumentor-signature__argument__name">$query</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>A click on such a result only led to the job archive. Only the main query of the
+website: wp-admin and the REST API keep finding them, because editors work with
+both. The archive and the lists have their own rule.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$where</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>SQL conditions.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$query</span>
+                : <span class="phpdocumentor-argument-list__argument__type"><abbr title="\WP_Query">WP_Query</abbr></span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The query.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_search_where_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_search_where_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>SQL conditions.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_adjacent_job_where">
+        jpkcom_acf_jobs_adjacent_job_where()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_adjacent_job_where" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/job-state.php"><a href="files/includes-job-state.html"><abbr title="includes/job-state.php">job-state.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">381</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Skip expired jobs in the links to the previous and the next job</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_adjacent_job_where</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$where</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$in_same_term</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">false</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$excluded_terms</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">''</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$taxonomy</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">''</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>Works in the query of get_previous_post() and get_next_post(), so a theme's own
+job page gets the right neighbours too.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$where</span>
+                : <span class="phpdocumentor-argument-list__argument__type">string</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The WHERE clause.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$in_same_term</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">false</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Unused.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$excluded_terms</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">''</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Unused.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$taxonomy</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">''</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Unused.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">null</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The post whose neighbour is wanted.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_adjacent_job_where_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_adjacent_job_where_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The WHERE clause with the expiry condition for jobs.</p>
 </section>
 
             </section>
@@ -4756,7 +5872,7 @@ Optional. Query parameters.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/jobs-data.php"><a href="files/includes-jobs-data.html"><abbr title="includes/jobs-data.php">jobs-data.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">228</span>
+    <span class="phpdocumentor-element-found-in__line">196</span>
 
     </aside>
 
@@ -4822,7 +5938,7 @@ the contract, not a defensive afterthought.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/jobs-data.php"><a href="files/includes-jobs-data.html"><abbr title="includes/jobs-data.php">jobs-data.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">286</span>
+    <span class="phpdocumentor-element-found-in__line">254</span>
 
     </aside>
 
@@ -4882,7 +5998,7 @@ the contract, not a defensive afterthought.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/jobs-data.php"><a href="files/includes-jobs-data.html"><abbr title="includes/jobs-data.php">jobs-data.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">332</span>
+    <span class="phpdocumentor-element-found-in__line">300</span>
 
     </aside>
 
@@ -4960,7 +6076,7 @@ the two hardcoded, always-valid format strings used here.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/jobs-data.php"><a href="files/includes-jobs-data.html"><abbr title="includes/jobs-data.php">jobs-data.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">381</span>
+    <span class="phpdocumentor-element-found-in__line">349</span>
 
     </aside>
 
@@ -5025,7 +6141,7 @@ function exists to avoid.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/jobs-data.php"><a href="files/includes-jobs-data.html"><abbr title="includes/jobs-data.php">jobs-data.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">428</span>
+    <span class="phpdocumentor-element-found-in__line">394</span>
 
     </aside>
 
@@ -5104,7 +6220,7 @@ one: nothing about a post_object relation implies the related post is public.</p
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/jobs-data.php"><a href="files/includes-jobs-data.html"><abbr title="includes/jobs-data.php">jobs-data.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">500</span>
+    <span class="phpdocumentor-element-found-in__line">466</span>
 
     </aside>
 
@@ -5171,7 +6287,7 @@ which a job listing needs.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/jobs-data.php"><a href="files/includes-jobs-data.html"><abbr title="includes/jobs-data.php">jobs-data.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">556</span>
+    <span class="phpdocumentor-element-found-in__line">522</span>
 
     </aside>
 
@@ -5727,7 +6843,7 @@ because without it nobody could enter the password.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">51</span>
+    <span class="phpdocumentor-element-found-in__line">76</span>
 
     </aside>
 
@@ -5771,7 +6887,7 @@ because without it nobody could enter the password.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">66</span>
+    <span class="phpdocumentor-element-found-in__line">91</span>
 
     </aside>
 
@@ -5803,6 +6919,107 @@ because without it nobody could enter the password.</p>
     
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acfjobs_rewrite_rule_missing">
+        jpkcom_acfjobs_rewrite_rule_missing()
+        <a href="namespaces/default.html#function_jpkcom_acfjobs_rewrite_rule_missing" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">112</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Whether the stored rules lack the rule for this site&#039;s single jobs</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acfjobs_rewrite_rule_missing</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+        <section class="phpdocumentor-description"><p>Core builds the rule here, so it has the front of this site's own permalink
+structure: the rules of a new site can contain <code class="prettyprint">blog/job/…</code> of the main
+site while its own URLs start with <code class="prettyprint">job/</code>.</p>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acfjobs_rewrite_rule_missing_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acfjobs_rewrite_rule_missing_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>False when permalinks are off, or no rules are stored: then
+WordPress builds them itself.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acfjobs_may_repair_rewrites">
+        jpkcom_acfjobs_may_repair_rewrites()
+        <a href="namespaces/default.html#function_jpkcom_acfjobs_may_repair_rewrites" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">144</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Whether this site of a multisite has to flush because its rule is missing</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acfjobs_may_repair_rewrites</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+        <section class="phpdocumentor-description"><p>At most once a day, so a site whose own code removes the rule does not flush
+on every request, and once more after each activation. Not in WP-CLI, where
+--skip-plugins and --skip-themes would leave out the rules of others.</p>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acfjobs_may_repair_rewrites_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acfjobs_may_repair_rewrites_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_acfjobs_apply_rewrite_flush">
         jpkcom_acfjobs_apply_rewrite_flush()
         <a href="namespaces/default.html#function_jpkcom_acfjobs_apply_rewrite_flush" class="headerlink"><i class="fas fa-link"></i></a>
@@ -5811,7 +7028,7 @@ because without it nobody could enter the password.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">82</span>
+    <span class="phpdocumentor-element-found-in__line">173</span>
 
     </aside>
 
@@ -5825,6 +7042,7 @@ because without it nobody could enter the password.</p>
         <section class="phpdocumentor-description"><p>An installation that never ran the activation hook (updated from
 1.5.8 or earlier) has no flag yet; it gets '0', autoloaded, once - a
 missing option would cost a query on every request.</p>
+<p>On multisite a site whose rule is missing asks for the flush itself.</p>
 </section>
 
     
@@ -5855,7 +7073,7 @@ missing option would cost a query on every request.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">125</span>
+    <span class="phpdocumentor-element-found-in__line">224</span>
 
     </aside>
 
@@ -5906,7 +7124,7 @@ from the database, which holds the new rules.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">147</span>
+    <span class="phpdocumentor-element-found-in__line">246</span>
 
     </aside>
 
@@ -5949,7 +7167,7 @@ would write their rules again.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/schema.php"><a href="files/includes-schema.html"><abbr title="includes/schema.php">schema.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">40</span>
+    <span class="phpdocumentor-element-found-in__line">43</span>
 
     </aside>
 
@@ -5968,9 +7186,11 @@ would write their rules again.</p>
 <li>Job location(s) with postal addresses</li>
 <li>Work type (on-site, remote/TELECOMMUTE)</li>
 <li>Base salary information</li>
-<li>Application contact/URL</li>
+<li>Application contact/URL, if the application button is shown</li>
 <li>Job benefits from taxonomy terms</li>
 </ul>
+<p>A job that is marked as filled has no JobPosting: search engines want the markup
+gone as soon as nobody can apply any more.</p>
 <p>The schema can be filtered using the 'jpkcom_acf_jobs_schema_job_posting' hook.</p>
 </section>
 
@@ -6008,6 +7228,71 @@ would write their rules again.</p>
         <span class="phpdocumentor-signature__response_type">string</span>
                     &mdash;
                 <section class="phpdocumentor-description"><p>JSON-LD formatted string ready for output in &lt;script> tag, or empty string on failure.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_schema_description">
+        jpkcom_acf_jobs_schema_description()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_schema_description" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/schema.php"><a href="files/includes-schema.html"><abbr title="includes/schema.php">schema.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">346</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The description of a job for the structured data</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_schema_description</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>The short description and the texts of the content rows, as HTML. The texts are
+read unformatted: the formatted value runs shortcodes and embeds, which the page
+has already done once. Shortcodes are removed together with what they enclose,
+because they may be there to hide it.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post ID of an unlocked job.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_schema_description_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_schema_description_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>HTML with the tags allowed in posts.</p>
 </section>
 
             </section>
@@ -6061,7 +7346,7 @@ would write their rules again.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/template-loader.php"><a href="files/includes-template-loader.html"><abbr title="includes/template-loader.php">template-loader.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">35</span>
+    <span class="phpdocumentor-element-found-in__line">36</span>
 
     </aside>
 
@@ -6077,7 +7362,8 @@ would write their rules again.</p>
 <li>Child Theme: /wp-content/themes/your-child-theme/jpkcom-acf-jobs/</li>
 <li>Parent Theme: /wp-content/themes/your-theme/jpkcom-acf-jobs/</li>
 <li>MU plugin override: /wp-content/mu-plugins/jpkcom-acf-jobs-overrides/templates/</li>
-<li>Plugin itself: /wp-content/plugins/jpkcom-acf-jobs/templates/ (or debug-templates/ if WP_DEBUG)</li>
+<li>Plugin itself, only if WP_DEBUG: /wp-content/plugins/jpkcom-acf-jobs/debug-templates/</li>
+<li>Plugin itself: /wp-content/plugins/jpkcom-acf-jobs/templates/</li>
 </ol>
 </section>
 
@@ -6129,7 +7415,7 @@ would write their rules again.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/template-loader.php"><a href="files/includes-template-loader.html"><abbr title="includes/template-loader.php">template-loader.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">130</span>
+    <span class="phpdocumentor-element-found-in__line">102</span>
 
     </aside>
 
@@ -6141,7 +7427,10 @@ would write their rules again.</p>
                     <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_template_include</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$template</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
 
         <section class="phpdocumentor-description"><p>Intercepts WordPress template_include filter and loads custom templates
-for job, job_company, and job_location post types (single and archive views).</p>
+for job, job_company, and job_location post types (single and archive views).
+The plugin has no archive template for companies and locations, because they have
+no archive; a site that adds one can bring the template in its theme.
+The embed view (/embed/) stays with WordPress, which has its own template for it.</p>
 </section>
 
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
@@ -6192,7 +7481,7 @@ for job, job_company, and job_location post types (single and archive views).</p
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/template-loader.php"><a href="files/includes-template-loader.html"><abbr title="includes/template-loader.php">template-loader.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">204</span>
+    <span class="phpdocumentor-element-found-in__line">185</span>
 
     </aside>
 
@@ -6245,6 +7534,377 @@ jpkcom_acf_jobs_get_template_part('partials/job/job_company', 'detailed');</p>
                             <dd class="phpdocumentor-tag-list__definition">
                                             <span class="phpdocumentor-tag-link">1.0.0</span>
                                                                                                         
+                                    </dd>
+                        </dl>
+
+    
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_is_public_relation">
+        jpkcom_acf_jobs_is_public_relation()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_is_public_relation" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/unpublished-relations.php"><a href="files/includes-unpublished-relations.html"><abbr title="includes/unpublished-relations.php">unpublished-relations.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">38</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Whether a field value is formatted for the website</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_is_public_relation</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$field</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+        <section class="phpdocumentor-description"><p>True for the plugin's own link fields, on both sides of the relation, except on
+the screens of wp-admin, which show an editor what is stored. AJAX and
+admin-post.php requests also count as admin, but they answer visitors too.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$field</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The ACF field.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_is_public_relation_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_is_public_relation_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>True when only published posts may be returned.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_hide_unpublished_related">
+        jpkcom_acf_jobs_hide_unpublished_related()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_hide_unpublished_related" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/unpublished-relations.php"><a href="files/includes-unpublished-relations.html"><abbr title="includes/unpublished-relations.php">unpublished-relations.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">75</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Drop the IDs of unpublished posts before ACF turns them into posts</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_hide_unpublished_related</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$field</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+
+        <section class="phpdocumentor-description"><p>On acf/format_value only, never where ACF loads or saves: what is hidden there
+is deleted by the next save. Priority 5 is before ACF's own formatting at 10,
+so the return format of the field and later filters keep working as they are.</p>
+<p>The same result for everybody, also for editors and in the preview.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$value</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Stored value: a post ID, a list of them, or empty.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>ACF post ID.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$field</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The field.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_hide_unpublished_related_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_hide_unpublished_related_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">mixed</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>The value without unpublished posts.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_empty_related_list">
+        jpkcom_acf_jobs_empty_related_list()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_empty_related_list" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/unpublished-relations.php"><a href="files/includes-unpublished-relations.html"><abbr title="includes/unpublished-relations.php">unpublished-relations.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">119</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Return an empty list when no published post is left</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_empty_related_list</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">array&lt;string|int, mixed&gt;&nbsp;</span><span class="phpdocumentor-signature__argument__name">$field</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">mixed</span></code>
+
+        <section class="phpdocumentor-description"><p>ACF formats an empty list as false. Templates pass the list to array functions.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$value</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Formatted value.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>ACF post ID.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$field</span>
+                : <span class="phpdocumentor-argument-list__argument__type">array&lt;string|int, mixed&gt;</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The field.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_empty_related_list_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_empty_related_list_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">mixed</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>An empty array for an empty field with several values, $value otherwise.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_copy_acf_field_keys">
+        jpkcom_acf_jobs_copy_acf_field_keys()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_copy_acf_field_keys" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/wpml-acf-field-keys-fix.php"><a href="files/includes-wpml-acf-field-keys-fix.html"><abbr title="includes/wpml-acf-field-keys-fix.php">wpml-acf-field-keys-fix.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">41</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Copy the ACF field keys a translation does not have yet</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_copy_acf_field_keys</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$original_id</span></span><span class="phpdocumentor-signature__argument"><span>, </span><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$translation_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+        <section class="phpdocumentor-description"><p>ACF stores the key of a field next to its value: &quot;<em>job_type&quot; =&gt; &quot;field</em>…&quot;.
+Without that key it cannot format the value (e.g. it returns IDs instead of
+post objects). Nothing else is copied: other hidden meta (SEO texts, settings
+of other plugins) belongs to its own plugin, and get_post_meta() returns arrays
+serialized here, so a copy of them would be broken.</p>
+<p>Not limited to the post types of this plugin, because sites rely on it for
+their other ACF fields too.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$original_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post ID of the original.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$translation_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post ID of the translation.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_copy_acf_field_keys_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_copy_acf_field_keys_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+    
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_wpml_translation_saved">
+        jpkcom_acf_jobs_wpml_translation_saved()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_wpml_translation_saved" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/wpml-acf-field-keys-fix.php"><a href="files/includes-wpml-acf-field-keys-fix.html"><abbr title="includes/wpml-acf-field-keys-fix.php">wpml-acf-field-keys-fix.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">81</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Copy the field keys when WPML has finished or saved a translation</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_wpml_translation_saved</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$new_post_id</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$fields</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span class="phpdocumentor-signature__argument"><span>[</span><span>, </span><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$job</span><span> = </span><span class="phpdocumentor-signature__argument__default-value">null</span><span> ]</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">void</span></code>
+
+        <section class="phpdocumentor-description"><p>wpml_translation_job_saved runs earlier in the translation process and might
+be more reliable for some WPML versions.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$new_post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post ID of the translation.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$fields</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">null</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The fields being saved.</p>
+</section>
+
+            </dd>
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$job</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                 = <span class="phpdocumentor-argument-list__argument__default-value">null</span>            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>The WPML translation job object.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_wpml_translation_saved_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_wpml_translation_saved_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                            <section class="phpdocumentor-description"><p>One callback for both hooks.</p>
+</section>
+
                                     </dd>
                         </dl>
 
@@ -6393,7 +8053,9 @@ jpkcom_acf_jobs_get_template_part('partials/job/job_company', 'detailed');</p>
                                                     <li class=""><a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_ABILITY_PER_PAGE_MAX">JPKCOM_ACFJOBS_ABILITY_PER_PAGE_MAX</a></li>
                                                     <li class=""><a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_ABILITY_SEARCH_MAX_BYTES">JPKCOM_ACFJOBS_ABILITY_SEARCH_MAX_BYTES</a></li>
                                                     <li class=""><a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_ABILITY_VOCABULARY_LIMIT">JPKCOM_ACFJOBS_ABILITY_VOCABULARY_LIMIT</a></li>
+                                                    <li class=""><a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_ACTIVATED_OPTION">JPKCOM_ACFJOBS_ACTIVATED_OPTION</a></li>
                                                     <li class=""><a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_BASENAME">JPKCOM_ACFJOBS_BASENAME</a></li>
+                                                    <li class=""><a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION">JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION</a></li>
                                                     <li class=""><a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_FLUSH_OPTION">JPKCOM_ACFJOBS_FLUSH_OPTION</a></li>
                                                     <li class=""><a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_PLUGIN_PATH">JPKCOM_ACFJOBS_PLUGIN_PATH</a></li>
                                                     <li class=""><a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_PLUGIN_URL">JPKCOM_ACFJOBS_PLUGIN_URL</a></li>
@@ -6404,7 +8066,6 @@ jpkcom_acf_jobs_get_template_part('partials/job/job_company', 'detailed');</p>
                             <li class="phpdocumentor-on-this-page-section__title">Functions</li>
                 <li>
                     <ul class="phpdocumentor-list -clean">
-                                                    <li class=""><a href="namespaces/default.html#function_acf_get_field_label">acf_get_field_label()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_abilities_enabled">jpkcom_acf_jobs_abilities_enabled()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_ability_boundary">jpkcom_acf_jobs_ability_boundary()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_ability_canonical">jpkcom_acf_jobs_ability_canonical()</a></li>
@@ -6438,11 +8099,17 @@ jpkcom_acf_jobs_get_template_part('partials/job/job_company', 'detailed');</p>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_ability_unbacked_claim">jpkcom_acf_jobs_ability_unbacked_claim()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_ability_validate_input_keys">jpkcom_acf_jobs_ability_validate_input_keys()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_ability_visibility_counts">jpkcom_acf_jobs_ability_visibility_counts()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_adjacent_job_where">jpkcom_acf_jobs_adjacent_job_where()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_attachment_url">jpkcom_acf_jobs_attachment_url()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_breadcrumb">jpkcom_acf_jobs_breadcrumb()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_build_job_query_args">jpkcom_acf_jobs_build_job_query_args()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_contact_link">jpkcom_acf_jobs_contact_link()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_copy_acf_field_keys">jpkcom_acf_jobs_copy_acf_field_keys()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_data_text">jpkcom_acf_jobs_data_text()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_date_is_past">jpkcom_acf_jobs_date_is_past()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_detail_page_renders">jpkcom_acf_jobs_detail_page_renders()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_disable_archive_field">jpkcom_acf_jobs_disable_archive_field()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_empty_related_list">jpkcom_acf_jobs_empty_related_list()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_fields_hidden">jpkcom_acf_jobs_fields_hidden()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_get_ability_definitions">jpkcom_acf_jobs_get_ability_definitions()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_get_job_data">jpkcom_acf_jobs_get_job_data()</a></li>
@@ -6450,8 +8117,11 @@ jpkcom_acf_jobs_get_template_part('partials/job/job_company', 'detailed');</p>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_get_template_part">jpkcom_acf_jobs_get_template_part()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_hide_field_value">jpkcom_acf_jobs_hide_field_value()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_hide_thumbnail_id">jpkcom_acf_jobs_hide_thumbnail_id()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_hide_unpublished_related">jpkcom_acf_jobs_hide_unpublished_related()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_image_sizes_to_selector">jpkcom_acf_jobs_image_sizes_to_selector()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_is_public_relation">jpkcom_acf_jobs_is_public_relation()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_job_type_choices">jpkcom_acf_jobs_job_type_choices()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_link_url">jpkcom_acf_jobs_link_url()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_locate_template">jpkcom_acf_jobs_locate_template()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_locate_template">jpkcom_acf_jobs_locate_template()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_media_size">jpkcom_acf_jobs_media_size()</a></li>
@@ -6459,19 +8129,32 @@ jpkcom_acf_jobs_get_template_part('partials/job/job_company', 'detailed');</p>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_normalise_choices">jpkcom_acf_jobs_normalise_choices()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_normalise_date">jpkcom_acf_jobs_normalise_date()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_normalise_related">jpkcom_acf_jobs_normalise_related()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_not_expired_clause">jpkcom_acf_jobs_not_expired_clause()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_not_expired_sql">jpkcom_acf_jobs_not_expired_sql()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_options_page">jpkcom_acf_jobs_options_page()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_pagination">jpkcom_acf_jobs_pagination()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_password_form_fallback">jpkcom_acf_jobs_password_form_fallback()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_plain_text">jpkcom_acf_jobs_plain_text()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_redirect_target">jpkcom_acf_jobs_redirect_target()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_redirect_url_field">jpkcom_acf_jobs_redirect_url_field()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_register_abilities">jpkcom_acf_jobs_register_abilities()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_register_ability_category">jpkcom_acf_jobs_register_ability_category()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_renew_rank_math_sitemap">jpkcom_acf_jobs_renew_rank_math_sitemap()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_schema_description">jpkcom_acf_jobs_schema_description()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_search_where">jpkcom_acf_jobs_search_where()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_seo_sitemap_where">jpkcom_acf_jobs_seo_sitemap_where()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_sitemap_query_args">jpkcom_acf_jobs_sitemap_query_args()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_template_include">jpkcom_acf_jobs_template_include()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_wpml_translation_saved">jpkcom_acf_jobs_wpml_translation_saved()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_value_to_text">jpkcom_acf_value_to_text()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_version_notice">jpkcom_acf_version_notice()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_apply_rewrite_flush">jpkcom_acfjobs_apply_rewrite_flush()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_clear_rewrite_flush">jpkcom_acfjobs_clear_rewrite_flush()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_deactivate_rewrites">jpkcom_acfjobs_deactivate_rewrites()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_locate_file">jpkcom_acfjobs_locate_file()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_may_repair_rewrites">jpkcom_acfjobs_may_repair_rewrites()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_rewrite_objects">jpkcom_acfjobs_rewrite_objects()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_rewrite_rule_missing">jpkcom_acfjobs_rewrite_rule_missing()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_schedule_rewrite_flush">jpkcom_acfjobs_schedule_rewrite_flush()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_textdomain">jpkcom_acfjobs_textdomain()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_get_acf_field_label">jpkcom_get_acf_field_label()</a></li>

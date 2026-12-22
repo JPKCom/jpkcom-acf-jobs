@@ -15,9 +15,17 @@ WordPress admin</li>
 etc.</li>
 <li>Add job attributes (benefits, requirements) using the taxonomy on
 the right</li>
-<li>Set an expiry date if the position is time-limited</li>
+<li>Set an expiry date if the position is time-limited. After that day
+the page redirects to the job archive, and the job is left out of the
+lists, the XML sitemap, the search of your website and the links to the
+previous and next job</li>
 <li>Publish the job</li>
 </ol>
+<p>The URL field of a job sends visitors to another website or page
+instead of the job page. With a mail address
+(<code>mailto:jobs@example.com</code>) or phone number
+(<code>tel:+4971112345</code>) the job page stays and shows it as a
+button.</p>
 <p>The job will automatically appear in your job archive and be indexed
 by search engines with Schema.org markup.</p>
 <h3 id="how-do-i-display-jobs-on-my-website">How do I display jobs on my
@@ -36,9 +44,34 @@ Schema.org integration work?</h3>
 Jobs and other search engines, improving visibility and displaying rich
 snippets in search results. No configuration needed - it works out of
 the box!</p>
-<p>The exception is a password-protected job: it has no structured data
-until the password has been entered, so search engines do not see
-any.</p>
+<p>There is no structured data for a job that is marked as already
+filled, and for a password-protected job until the password has been
+entered.</p>
+<ul>
+<li><strong>Description:</strong> the short description and all texts of
+the content rows. Shortcodes and what they enclose are left out.</li>
+<li><strong>Home office:</strong> Google only accepts a remote job that
+names the country people may work from. The plugin takes it from the
+location of the job. Without a location that has a country, the job is
+not marked as remote.</li>
+<li><strong>Application:</strong> the address of the application button,
+if the button is switched on.</li>
+</ul>
+<p><code>directApply</code> is not set, because the plugin cannot know
+whether applicants can finish their application on that page. You can
+add it, or anything else, yourself:</p>
+<div class="sourceCode" id="cb2"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acf_jobs_schema_job_posting&#39;</span><span class="ot">,</span> <span class="kw">static</span> <span class="kw">function</span> ( <span class="va">$schema</span><span class="ot">,</span> <span class="va">$post_id</span> ) {</span>
+<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a>    <span class="va">$schema</span>[<span class="st">&#39;directApply&#39;</span>] <span class="op">=</span> <span class="kw">true</span><span class="ot">;</span></span>
+<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$schema</span><span class="ot">;</span></span>
+<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>}<span class="ot">,</span> <span class="dv">10</span><span class="ot">,</span> <span class="dv">2</span> )<span class="ot">;</span></span></code></pre></div>
+<h3 id="which-jobs-are-in-the-xml-sitemap">Which jobs are in the XML
+sitemap?</h3>
+<p>All published jobs that have not expired, in the sitemaps of
+WordPress, Rank Math and Yoast SEO. Rank Math stores its finished
+sitemap; the plugin has the part with the jobs renewed once a day. A job
+that redirects to an external URL is still listed. In another sitemap
+plugin you have to exclude expired jobs yourself.</p>
 <h3 id="how-do-i-protect-a-job-with-a-password">How do I protect a job
 with a password?</h3>
 <p>Set the visibility of the job to “Password protected” in the
@@ -67,6 +100,11 @@ active).</p>
 <p><strong>Option 3: MU-Plugin Override</strong> Copy templates to
 <code>mu-plugins/jpkcom-acf-jobs-overrides/templates/</code> for
 site-wide customization.</p>
+<p><strong>Your own copies of the templates</strong></p>
+<p>A copy keeps the state of the day you made it, including errors that
+have been fixed in the plugin since. After an update compare your copies
+with the plugin’s files, above all after a security fix in the
+changelog.</p>
 <p><strong>Password-protected jobs in your own templates</strong></p>
 <ul>
 <li><code>get_field()</code>, <code>the_field()</code>,
@@ -93,34 +131,34 @@ these partials gets the form in the footer, so the theme has to call
 </ul>
 <h3 id="how-to-overwrite-functional-libraries">How to overwrite
 functional libraries?</h3>
-<div class="sourceCode" id="cb2"><pre
-class="sourceCode php"><code class="sourceCode php"><span id="cb2-1"><a href="#cb2-1" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
-<span id="cb2-2"><a href="#cb2-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * Add new path for overwrites of functional libraries</span></span>
-<span id="cb2-3"><a href="#cb2-3" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
-<span id="cb2-4"><a href="#cb2-4" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acfjobs_file_paths&#39;</span><span class="ot">,</span> <span class="kw">function</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="va">$filename</span> ) {</span>
-<span id="cb2-5"><a href="#cb2-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">array_unshift</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="cn">WP_CONTENT_DIR</span> <span class="op">.</span> <span class="st">&#39;/custom-overrides/&#39;</span> <span class="op">.</span> <span class="va">$filename</span> )<span class="ot">;</span></span>
-<span id="cb2-6"><a href="#cb2-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$paths</span><span class="ot">;</span></span>
-<span id="cb2-7"><a href="#cb2-7" aria-hidden="true" tabindex="-1"></a>}<span class="ot">,</span> <span class="dv">10</span><span class="ot">,</span> <span class="dv">2</span> )<span class="ot">;</span></span></code></pre></div>
-<h3 id="how-to-overwrite-template-paths-programmatically">How to
-overwrite template paths programmatically?</h3>
 <div class="sourceCode" id="cb3"><pre
 class="sourceCode php"><code class="sourceCode php"><span id="cb3-1"><a href="#cb3-1" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
-<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * Add a new path, for example from the child theme or custom directory</span></span>
+<span id="cb3-2"><a href="#cb3-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * Add new path for overwrites of functional libraries</span></span>
 <span id="cb3-3"><a href="#cb3-3" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
-<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acf_jobs_template_paths&#39;</span><span class="ot">,</span> <span class="kw">function</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="va">$template_name</span> ) {</span>
-<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">array_unshift</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="cn">WP_CONTENT_DIR</span> <span class="op">.</span> <span class="st">&#39;/custom-templates/jpkcom-acf-jobs/&#39;</span> <span class="op">.</span> <span class="va">$template_name</span> )<span class="ot">;</span></span>
+<span id="cb3-4"><a href="#cb3-4" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acfjobs_file_paths&#39;</span><span class="ot">,</span> <span class="kw">function</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="va">$filename</span> ) {</span>
+<span id="cb3-5"><a href="#cb3-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">array_unshift</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="cn">WP_CONTENT_DIR</span> <span class="op">.</span> <span class="st">&#39;/custom-overrides/&#39;</span> <span class="op">.</span> <span class="va">$filename</span> )<span class="ot">;</span></span>
 <span id="cb3-6"><a href="#cb3-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$paths</span><span class="ot">;</span></span>
 <span id="cb3-7"><a href="#cb3-7" aria-hidden="true" tabindex="-1"></a>}<span class="ot">,</span> <span class="dv">10</span><span class="ot">,</span> <span class="dv">2</span> )<span class="ot">;</span></span></code></pre></div>
+<h3 id="how-to-overwrite-template-paths-programmatically">How to
+overwrite template paths programmatically?</h3>
 <div class="sourceCode" id="cb4"><pre
 class="sourceCode php"><code class="sourceCode php"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
-<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * Last chance to dynamically overwrite template path</span></span>
+<span id="cb4-2"><a href="#cb4-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * Add a new path, for example from the child theme or custom directory</span></span>
 <span id="cb4-3"><a href="#cb4-3" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
-<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acf_jobs_final_template&#39;</span><span class="ot">,</span> <span class="kw">function</span>( <span class="va">$template</span> ) {</span>
-<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> ( is_singular( <span class="st">&#39;job&#39;</span> ) ) {</span>
-<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="cn">WP_CONTENT_DIR</span> <span class="op">.</span> <span class="st">&#39;/special/single-job-custom.php&#39;</span><span class="ot">;</span></span>
-<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>    }</span>
-<span id="cb4-8"><a href="#cb4-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$template</span><span class="ot">;</span></span>
-<span id="cb4-9"><a href="#cb4-9" aria-hidden="true" tabindex="-1"></a>})<span class="ot">;</span></span></code></pre></div>
+<span id="cb4-4"><a href="#cb4-4" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acf_jobs_template_paths&#39;</span><span class="ot">,</span> <span class="kw">function</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="va">$template_name</span> ) {</span>
+<span id="cb4-5"><a href="#cb4-5" aria-hidden="true" tabindex="-1"></a>    <span class="fu">array_unshift</span>( <span class="va">$paths</span><span class="ot">,</span> <span class="cn">WP_CONTENT_DIR</span> <span class="op">.</span> <span class="st">&#39;/custom-templates/jpkcom-acf-jobs/&#39;</span> <span class="op">.</span> <span class="va">$template_name</span> )<span class="ot">;</span></span>
+<span id="cb4-6"><a href="#cb4-6" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$paths</span><span class="ot">;</span></span>
+<span id="cb4-7"><a href="#cb4-7" aria-hidden="true" tabindex="-1"></a>}<span class="ot">,</span> <span class="dv">10</span><span class="ot">,</span> <span class="dv">2</span> )<span class="ot">;</span></span></code></pre></div>
+<div class="sourceCode" id="cb5"><pre
+class="sourceCode php"><code class="sourceCode php"><span id="cb5-1"><a href="#cb5-1" aria-hidden="true" tabindex="-1"></a><span class="co">/**</span></span>
+<span id="cb5-2"><a href="#cb5-2" aria-hidden="true" tabindex="-1"></a><span class="co"> * Last chance to dynamically overwrite template path</span></span>
+<span id="cb5-3"><a href="#cb5-3" aria-hidden="true" tabindex="-1"></a><span class="co"> */</span></span>
+<span id="cb5-4"><a href="#cb5-4" aria-hidden="true" tabindex="-1"></a>add_filter( <span class="st">&#39;jpkcom_acf_jobs_final_template&#39;</span><span class="ot">,</span> <span class="kw">function</span>( <span class="va">$template</span> ) {</span>
+<span id="cb5-5"><a href="#cb5-5" aria-hidden="true" tabindex="-1"></a>    <span class="cf">if</span> ( is_singular( <span class="st">&#39;job&#39;</span> ) ) {</span>
+<span id="cb5-6"><a href="#cb5-6" aria-hidden="true" tabindex="-1"></a>        <span class="cf">return</span> <span class="cn">WP_CONTENT_DIR</span> <span class="op">.</span> <span class="st">&#39;/special/single-job-custom.php&#39;</span><span class="ot">;</span></span>
+<span id="cb5-7"><a href="#cb5-7" aria-hidden="true" tabindex="-1"></a>    }</span>
+<span id="cb5-8"><a href="#cb5-8" aria-hidden="true" tabindex="-1"></a>    <span class="cf">return</span> <span class="va">$template</span><span class="ot">;</span></span>
+<span id="cb5-9"><a href="#cb5-9" aria-hidden="true" tabindex="-1"></a>})<span class="ot">;</span></span></code></pre></div>
 <h3 id="how-do-plugin-updates-work">How do plugin updates work?</h3>
 <p>The plugin uses a secure GitHub-based update system. When a new
 version is released:</p>
@@ -159,13 +197,14 @@ archive page?</h3>
 <ol type="1">
 <li>Go to <strong>Jobs → Options</strong> in your WordPress admin</li>
 <li>Check the box <strong>“Disable Job Archive”</strong></li>
-<li>Optionally, specify a custom redirect URL (e.g.,
-<code>/careers/</code> or <code>/contact/</code>)</li>
+<li>Optionally, specify a custom redirect URL: a path that starts with a
+slash (e.g., <code>/careers/</code>) or a full address
+(<code>https://…</code>)</li>
 <li>Click <strong>Save Changes</strong></li>
 </ol>
 <p>When enabled: - Visitors accessing <code>/jobs/</code> will be
 redirected to your specified URL (or homepage if empty) - Individual job
-pages (<code>/jobs/job-title/</code>) remain fully accessible - The
+pages (<code>/job/job-title/</code>) remain fully accessible - The
 redirect uses HTTP 307 (Temporary Redirect) status</p>
 <p>This is useful when you want to use shortcodes to display jobs on
 custom pages instead of the default archive.</p>

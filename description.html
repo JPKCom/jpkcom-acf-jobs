@@ -33,7 +33,12 @@ updates with SHA256 checksum verification</li>
 to work:</p>
 <ul>
 <li><a href="https://www.advancedcustomfields.com/">Advanced Custom
-Fields Pro</a> (v6.0+)</li>
+Fields Pro</a> 6.8.11 or newer; on WordPress 7.2 and newer 6.8.13.1 or
+newer. With an older version the plugin keeps working and shows a notice
+on the Plugins and Updates screens: before 6.8.11 authors could link
+their own entry to an entry they are not allowed to edit, and before
+6.8.13.1 WordPress 7.2 permanently damages the links in text fields when
+an entry is saved</li>
 <li><a href="https://wordpress.org/plugins/acf-quickedit-fields/">ACF
 Quick Edit Fields</a> (for inline editing)</li>
 </ul>
@@ -51,7 +56,8 @@ post types with proper admin organization</li>
 (<code>includes/acf-taxonomies.php</code>) - Job attributes taxonomy for
 benefits, perks, and requirements</li>
 <li><strong>Template System</strong> (<code>templates/</code>) -
-Complete set of single and archive templates with override support</li>
+Templates for the single pages and the job archive with override support
+(companies and locations have no archive)</li>
 <li><strong>Schema.org</strong> (<code>includes/schema.php</code>) -
 Automatic JobPosting JSON-LD structured data generation</li>
 <li><strong>Shortcodes</strong> (<code>includes/shortcodes.php</code>) -
@@ -68,11 +74,8 @@ href="https://jpkcom.github.io/jpkcom-acf-jobs/docs/">https://jpkcom.github.io/j
 classes, hooks, and filters available in the plugin.</p>
 <h3 id="get-template-parts">Get Template Parts</h3>
 <div class="sourceCode" id="cb1"><pre
-class="sourceCode php"><code class="sourceCode php"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Plugin: your theme&#39;s copy, the mu-plugin override or the plugin&#39;s own file. Use this one.</span></span>
-<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>jpkcom_acf_jobs_get_template_part( <span class="st">&#39;partials/job/job_company&#39;</span> )<span class="ot">;</span></span>
-<span id="cb1-3"><a href="#cb1-3" aria-hidden="true" tabindex="-1"></a><span class="co">// Native WordPress: finds only a copy in your theme, and does not replace it with the</span></span>
-<span id="cb1-4"><a href="#cb1-4" aria-hidden="true" tabindex="-1"></a><span class="co">// password form on a password-protected job.</span></span>
-<span id="cb1-5"><a href="#cb1-5" aria-hidden="true" tabindex="-1"></a>get_template_part( <span class="st">&#39;jpkcom-acf-jobs/partials/job/job_company&#39;</span> )<span class="ot">;</span></span></code></pre></div>
+class="sourceCode php"><code class="sourceCode php"><span id="cb1-1"><a href="#cb1-1" aria-hidden="true" tabindex="-1"></a><span class="co">// Your theme&#39;s copy, the mu-plugin override or the plugin&#39;s own file.</span></span>
+<span id="cb1-2"><a href="#cb1-2" aria-hidden="true" tabindex="-1"></a>jpkcom_acf_jobs_get_template_part( <span class="st">&#39;partials/job/job_company&#39;</span> )<span class="ot">;</span></span></code></pre></div>
 <h3 id="shortcodes">Shortcodes</h3>
 <p>All shortcode attributes are optional.</p>
 <h4 id="job-list-with-filter-functions">Job list with filter
@@ -93,6 +96,26 @@ group query. If empty, ‘current_post_type’ is used.</p>
 class="sourceCode php"><code class="sourceCode php"><span id="cb4-1"><a href="#cb4-1" aria-hidden="true" tabindex="-1"></a>jpkcom_render_acf_fields()<span class="ot">;</span></span></code></pre></div>
 <p>Prints nothing while the post is password-protected and the visitor
 has not entered the password.</p>
+<h3
+id="unpublished-companies-locations-and-jobs-since-1.6.0">Unpublished
+companies, locations and jobs (since 1.6.0)</h3>
+<p>A job shows only those of its companies and locations that are
+<strong>published</strong>. Drafts, private, pending, scheduled and
+trashed entries are left out on the website: on the job page, in the
+archive, in the shortcodes and in the structured data, also in your
+theme’s own copies of the templates. The same applies to the list of
+jobs of a company or location. The link itself stays stored and is still
+shown in the editor; as soon as the entry is published, it appears
+again.</p>
+<ul>
+<li>Editors and previews see the same as visitors. To check a job with a
+new company, publish the company first.</li>
+<li>In your own code this applies to <code>get_field()</code> for the
+fields <code>job_company</code>, <code>job_location</code>,
+<code>job_company_jobs</code> and <code>job_location_jobs</code>: the
+list contains published posts only and can be empty. Read the stored IDs
+with <code>get_field( 'job_company', $post_id, false )</code>.</li>
+</ul>
 <h3
 id="password-protected-jobs-companies-and-locations-since-1.5.10">Password-protected
 jobs, companies and locations (since 1.5.10)</h3>
@@ -172,8 +195,15 @@ shows, for example an expired one, and says so with
 full job description — are returned <strong>only for jobs whose detail
 page a visitor could actually open</strong>. A job that redirects to an
 external application URL and an expired job have no public detail page,
-so those fields are withheld and the reason is stated in the
-response.</li>
+so those fields are withheld and the reason is stated in the response.
+If an expired job also has an external URL, the reason is
+<code>expired</code> and the URL is not named.</li>
+<li>A mail address or phone number entered as the URL of the job does
+not redirect (since 1.6.0). <code>get-job</code> returns it as
+<code>detail.application.contact</code>.</li>
+<li>An unpublished or protected company or location in a filter of
+<code>query-jobs</code> is reported as unknown, like an ID that does not
+exist.</li>
 <li>A <strong>password-protected</strong> job is a different case and is
 not covered by the point above: it is not trimmed, it is not returned at
 all, not even to editors or after the password has been entered.

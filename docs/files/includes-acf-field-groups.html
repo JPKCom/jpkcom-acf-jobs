@@ -130,6 +130,18 @@ version control and deployment consistency.</p>
 <li>Conditional logic for dynamic forms</li>
 <li>Field bindings for block editor</li>
 </ul>
+<p>Boundaries:</p>
+<ul>
+<li>Do not build on job_company_jobs and job_location_jobs. Since 6.8.11 ACF writes
+the other side of a relation only if the user may edit that post, so these lists
+can lack the jobs an author saved. job_company and job_location of the job are
+always complete. The filter acf/bidirectional/can_update_target would let authors
+change posts they may not edit.</li>
+<li>Keep show_in_rest at 0: the field values would become public over REST and in
+ACF's abilities, past the visibility rule of jobs-data.php.</li>
+<li>Do not import the .ht.acf-json export on a live site: types registered through
+ACF get abilities of their own that create, change and delete jobs.</li>
+</ul>
 </section>
 
         

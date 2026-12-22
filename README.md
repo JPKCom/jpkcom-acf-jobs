@@ -3,7 +3,7 @@
 **Plugin Name:** JPKCom ACF Jobs  
 **Plugin URI:** https://github.com/JPKCom/jpkcom-acf-jobs  
 **Description:** Job application plugin for ACF  
-**Version:** 1.5.12  
+**Version:** 1.6.0  
 **Author:** Jean Pierre Kolb <jpk@jpkc.com>  
 **Author URI:** https://www.jpkc.com/  
 **Contributors:** JPKCom  
@@ -13,7 +13,7 @@
 **Tested up to:** 7.2  
 **Requires PHP:** 8.3  
 **Network:** true  
-**Stable tag:** 1.5.12  
+**Stable tag:** 1.6.0  
 **License:** GPL-2.0-or-later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Text Domain:** jpkcom-acf-jobs  
@@ -45,7 +45,7 @@ A plugin to provide a job application tool for ACF Pro.
 
 The following plugins are **required** for this plugin to work:
 
-- [Advanced Custom Fields Pro](https://www.advancedcustomfields.com/) (v6.0+)
+- [Advanced Custom Fields Pro](https://www.advancedcustomfields.com/) 6.8.11 or newer; on WordPress 7.2 and newer 6.8.13.1 or newer. With an older version the plugin keeps working and shows a notice on the Plugins and Updates screens: before 6.8.11 authors could link their own entry to an entry they are not allowed to edit, and before 6.8.13.1 WordPress 7.2 permanently damages the links in text fields when an entry is saved
 - [ACF Quick Edit Fields](https://wordpress.org/plugins/acf-quickedit-fields/) (for inline editing)
 
 **Optional:**
@@ -56,7 +56,7 @@ The following plugins are **required** for this plugin to work:
 - **Custom Fields** (`includes/acf-field_groups.php`) - Programmatically registered ACF field groups for jobs, locations, and companies
 - **Custom Post Types** (`includes/acf-post_types.php`) - Job, Location, and Company post types with proper admin organization
 - **Custom Taxonomies** (`includes/acf-taxonomies.php`) - Job attributes taxonomy for benefits, perks, and requirements
-- **Template System** (`templates/`) - Complete set of single and archive templates with override support
+- **Template System** (`templates/`) - Templates for the single pages and the job archive with override support (companies and locations have no archive)
 - **Schema.org** (`includes/schema.php`) - Automatic JobPosting JSON-LD structured data generation
 - **Shortcodes** (`includes/shortcodes.php`) - Display filtered job lists and attribute taxonomies anywhere
 - **Helper Functions** (`includes/helpers.php`) - Utility functions for rendering fields and formatting dates
@@ -71,11 +71,8 @@ The documentation includes detailed information about all functions, classes, ho
 ### Get Template Parts
 
 ```php
-// Plugin: your theme's copy, the mu-plugin override or the plugin's own file. Use this one.
+// Your theme's copy, the mu-plugin override or the plugin's own file.
 jpkcom_acf_jobs_get_template_part( 'partials/job/job_company' );
-// Native WordPress: finds only a copy in your theme, and does not replace it with the
-// password form on a password-protected job.
-get_template_part( 'jpkcom-acf-jobs/partials/job/job_company' );
 ```
 
 ### Shortcodes
@@ -103,6 +100,18 @@ jpkcom_render_acf_fields();
 ```
 
 Prints nothing while the post is password-protected and the visitor has not entered the password.
+
+### Unpublished companies, locations and jobs (since 1.6.0)
+
+A job shows only those of its companies and locations that are **published**. Drafts, private, pending, scheduled and
+trashed entries are left out on the website: on the job page, in the archive, in the shortcodes and in the structured
+data, also in your theme's own copies of the templates. The same applies to the list of jobs of a company or location.
+The link itself stays stored and is still shown in the editor; as soon as the entry is published, it appears again.
+
+- Editors and previews see the same as visitors. To check a job with a new company, publish the company first.
+- In your own code this applies to `get_field()` for the fields `job_company`, `job_location`, `job_company_jobs` and
+  `job_location_jobs`: the list contains published posts only and can be empty. Read the stored IDs with
+  `get_field( 'job_company', $post_id, false )`.
 
 ### Password-protected jobs, companies and locations (since 1.5.10)
 
@@ -162,7 +171,12 @@ Who can use them, and what they see:
 - Detailed fields — salary, postal address, application details, the full job description — are returned
   **only for jobs whose detail page a visitor could actually open**. A job that redirects to an external
   application URL and an expired job have no public detail page, so those fields are withheld and the
-  reason is stated in the response.
+  reason is stated in the response. If an expired job also has an external URL, the reason is `expired` and
+  the URL is not named.
+- A mail address or phone number entered as the URL of the job does not redirect (since 1.6.0). `get-job` returns
+  it as `detail.application.contact`.
+- An unpublished or protected company or location in a filter of `query-jobs` is reported as unknown, like an ID
+  that does not exist.
 - A **password-protected** job is a different case and is not covered by the point above: it is not
   trimmed, it is not returned at all, not even to editors or after the password has been entered.
   `query-jobs` omits it from the results, `list-filters` does not count it when building the filter
@@ -202,8 +216,12 @@ This plugin relies on ACF Pro's powerful field group system to provide flexible 
 2. Enter the job title and description
 3. Fill in the ACF fields: job type, location, company, salary, etc.
 4. Add job attributes (benefits, requirements) using the taxonomy on the right
-5. Set an expiry date if the position is time-limited
+5. Set an expiry date if the position is time-limited. After that day the page redirects to the job archive, and the
+   job is left out of the lists, the XML sitemap, the search of your website and the links to the previous and next job
 6. Publish the job
+
+The URL field of a job sends visitors to another website or page instead of the job page. With a mail address
+(`mailto:jobs@example.com`) or phone number (`tel:+4971112345`) the job page stays and shows it as a button.
 
 The job will automatically appear in your job archive and be indexed by search engines with Schema.org markup.
 
@@ -224,7 +242,24 @@ Use `WP_Query` with `post_type => 'job'` to build custom job displays.
 
 The plugin automatically generates JobPosting structured data (JSON-LD) for each job post. This markup is recognized by Google for Jobs and other search engines, improving visibility and displaying rich snippets in search results. No configuration needed - it works out of the box!
 
-The exception is a password-protected job: it has no structured data until the password has been entered, so search engines do not see any.
+There is no structured data for a job that is marked as already filled, and for a password-protected job until the password has been entered.
+
+- **Description:** the short description and all texts of the content rows. Shortcodes and what they enclose are left out.
+- **Home office:** Google only accepts a remote job that names the country people may work from. The plugin takes it from the location of the job. Without a location that has a country, the job is not marked as remote.
+- **Application:** the address of the application button, if the button is switched on.
+
+`directApply` is not set, because the plugin cannot know whether applicants can finish their application on that page. You can add it, or anything else, yourself:
+
+```php
+add_filter( 'jpkcom_acf_jobs_schema_job_posting', static function ( $schema, $post_id ) {
+    $schema['directApply'] = true;
+    return $schema;
+}, 10, 2 );
+```
+
+### Which jobs are in the XML sitemap?
+
+All published jobs that have not expired, in the sitemaps of WordPress, Rank Math and Yoast SEO. Rank Math stores its finished sitemap; the plugin has the part with the jobs renewed once a day. A job that redirects to an external URL is still listed. In another sitemap plugin you have to exclude expired jobs yourself.
 
 ### How do I protect a job with a password?
 
@@ -246,6 +281,11 @@ Copy templates to `your-theme/jpkcom-acf-jobs/` (works if no child theme is acti
 
 **Option 3: MU-Plugin Override**
 Copy templates to `mu-plugins/jpkcom-acf-jobs-overrides/templates/` for site-wide customization.
+
+**Your own copies of the templates**
+
+A copy keeps the state of the day you made it, including errors that have been fixed in the plugin since. After an
+update compare your copies with the plugin's files, above all after a security fix in the changelog.
 
 **Password-protected jobs in your own templates**
 
@@ -337,12 +377,12 @@ If you want to prevent visitors from accessing the job archive page (`/jobs/`), 
 
 1. Go to **Jobs → Options** in your WordPress admin
 2. Check the box **"Disable Job Archive"**
-3. Optionally, specify a custom redirect URL (e.g., `/careers/` or `/contact/`)
+3. Optionally, specify a custom redirect URL: a path that starts with a slash (e.g., `/careers/`) or a full address (`https://…`)
 4. Click **Save Changes**
 
 When enabled:
 - Visitors accessing `/jobs/` will be redirected to your specified URL (or homepage if empty)
-- Individual job pages (`/jobs/job-title/`) remain fully accessible
+- Individual job pages (`/job/job-title/`) remain fully accessible
 - The redirect uses HTTP 307 (Temporary Redirect) status
 
 This is useful when you want to use shortcodes to display jobs on custom pages instead of the default archive.
@@ -352,9 +392,9 @@ This is useful when you want to use shortcodes to display jobs on custom pages i
 ### Prerequisites
 
 Before installing this plugin, ensure you have:
-- WordPress 6.9 or higher
+- WordPress 7.0 or higher
 - PHP 8.3 or higher
-- [Advanced Custom Fields Pro](https://www.advancedcustomfields.com/) installed and activated
+- [Advanced Custom Fields Pro](https://www.advancedcustomfields.com/) 6.8.11 or higher (6.8.13.1 or higher on WordPress 7.2+) installed and activated
 - [ACF Quick Edit Fields](https://wordpress.org/plugins/acf-quickedit-fields/) installed and activated
 
 ### Method 1: Upload via WordPress Admin (Recommended)
@@ -409,12 +449,15 @@ This plugin is **network-compatible**. To install on a multisite network:
 
 1. Follow Method 1 or 2 above
 2. Go to **Network Admin → Plugins**
-3. Click **Network Activate** to enable on all sites, or activate individually per site
+3. Click **Network Activate**. The plugin is then active on all sites; it cannot be activated for single sites
+
+Each site adds the addresses of the job pages by itself on its next visit (since 1.6.0). If something else on the site
+removes them again, the plugin tries once a day.
 
 ### Troubleshooting Installation
 
 **Issue: Plugin fails to activate**
-- Ensure PHP 8.3+ and WordPress 6.9+ requirements are met
+- Ensure PHP 8.3+ and WordPress 7.0+ requirements are met
 - Check that ACF Pro is installed and activated first
 
 **Issue: No Jobs menu in admin**
@@ -427,6 +470,38 @@ This plugin is **network-compatible**. To install on a multisite network:
 
 
 ## Changelog
+
+### 1.6.0
+* Changed: companies and locations that are not published no longer appear on the website. Until now a company or location that was a draft, private, pending or scheduled was still shown on every job linked to it, with logo, website and address, and in the structured data for search engines. **If a company or location is missing after the update, it is not published: open it and publish it.** The link is not lost, and nothing changes in the editor. If a job has no published company left, its structured data calls the employer "confidential", as for a job without a company
+* Changed: the page of an entry in the embed format (`/embed/`, which other websites show as a preview) is WordPress' own small card again. Until now it contained the complete job page
+* Changed: the `jpkcom_acf_jobs_final_template` filter now also runs for the single and archive pages of this plugin, as the README always described. Until now it was skipped exactly there. **If your site contains code for this filter that never had an effect, check it before you update**
+* Fixed: with `WP_DEBUG` switched on, parts of the pages were missing: templates of your theme that load the plugin's partials stayed empty there, and the shortcodes used a reduced layout or showed nothing
+* Fixed: on a multisite network the job pages of all sites but one answered 404 after the network activation, until somebody saved the permalinks on each site. Every site now repairs this itself, also sites that have been affected for a long time
+* Fixed: with WPML, finishing a translation copied hidden data of other plugins from the original into the translation, for example its SEO title, and could damage it. Only the field keys of ACF are copied now. Data that was copied before stays as it is
+* Fixed: `jpkcom_render_acf_fields()` stopped the page with an error for fields that return terms, posts or users. It now shows their names
+* Security: currency and period of the salary are escaped on the job page. An author could store a script there with a manipulated request. Update ACF Pro too, see below. **If your theme has its own copy of `partials/job/job_base_salary_group.php` or `partials/job/job_application_shortcode.php`, the error is still in there: compare it with the new file**
+* Security: HTML around the application shortcode is filtered like post content, so a script in this field no longer runs. The output of the shortcode itself, for example a form, is unchanged. **If somebody entered other HTML than the shortcode there, such as the `<script>` or `<form>` of an applicant system, it is no longer shown: use a shortcode or the application button instead.** An `<iframe>` stays
+* Changed: a job that is marked as already filled has no structured data any more, as Google asks for. Its page stays online. Administrators read the reason in the debug panel below the job
+* Changed: the structured data contains the full job description instead of the short description only
+* Changed: the structured data no longer contains `directApply`, and the address of the application button only if the button is switched on. Until now the address of a hidden button was public. How to add `directApply` yourself: see the FAQ
+* Changed: a home office job is only marked as remote in the structured data if its location has a country. Google rejects the mark without one. **Give your home office jobs a location with a country**
+* Changed: an expired job with an external URL redirects to the job archive, like every expired job. Until now visitors were still sent to the external application page
+* Changed: expired jobs are no longer in the XML sitemap (WordPress, Rank Math, Yoast SEO) or in the search of your website, and are skipped by the links to the previous and next job
+* Changed: the job list shortcode shows "No jobs found." when no job matches. Until now it showed nothing
+* Fixed: a mail address or phone number as the URL of a job led visitors to an error page. The job page is now shown, with the address as a button. If your theme has its own copy of `partials/job/job_application_button.php`, take over the new part of the file, or the button is missing. A URL without a scheme (`//example.com/`) leads to that website instead of an error page, and a URL saved by an author no longer has `&amp;` in it
+* Fixed: titles, companies, places and terms had HTML codes such as `&#038;` in the structured data and in the answers of the abilities
+* Fixed: a company logo without alternative text gets the name of the company, and the star of a featured job has a text for screen readers
+* Fixed: with ACF Pro switched off the job pages stopped with an error. The theme now shows them without the fields
+* Fixed: the option for the redirect of the job archive accepts a path such as `/careers/`, as described here
+* Fixed: the ability `query-jobs` confirmed the ID of an unpublished or protected company or location and which jobs use it. It is now reported as unknown
+* Added: `get-job` returns the mail address or phone number of a job as `contact`, and its description names the reason `unreadable`
+* Removed: the templates `archive-job_company.php` and `archive-job_location.php`. They were never used, because companies and locations have no archive
+* Removed: the function `acf_get_field_label()`, whose name belongs to ACF. The plugin never used it; use `jpkcom_get_acf_field_label()`
+* Added: a notice on the Plugins and Updates screens when ACF Pro is older than 6.8.11, or older than 6.8.13.1 on WordPress 7.2. Older versions let authors link entries they are not allowed to edit, and on WordPress 7.2 they permanently damage links in text fields when an entry is saved. The plugin itself keeps working
+* Docs: ACF Pro 6.8.11 and WordPress 7.0 are named as the minimum; the example for template parts with `get_template_part()` is gone, because that function never found the plugin's own files. The address of a job page is `/job/job-title/`, not `/jobs/job-title/`, and on a multisite network the plugin can only be activated for all sites
+* Fixed: every JPKCom plugin looked up the address of the update server on every page view. That normally takes milliseconds, but while the name service (DNS) of the server did not answer, each plugin delayed every page by up to ten seconds. The lookup now only happens when updates are actually requested (updater 1.5.2)
+* Fixed: after a failed request to the update server, "View details" and a clicked update of a JPKCom plugin were refused for up to an hour with a message about a failed security verification, and `wp plugin update <plugin>` answered "already updated". All three now ask the server again, and say that the update information is not available if that is the reason; `wp plugin update <plugin>` then ends with an error (exit code 1) instead of success. The checksum check of every package is unchanged
+* Added: "Check again" on the Updates screen now also asks for new versions of the JPKCom plugins. Until now a new release could take up to 30 hours to appear there
 
 ### 1.5.12
 * Security: the featured image of a password-protected job, company or location is now hidden until the password is entered, like its fields. Until now only the plugin's own templates left it out. Themes with their own copies of the templates from before 1.5.10 still showed it, and the entry's own answer in WordPress' REST API and the preview for embeds still named it. The image file itself is not protected: its address opens it without a password, and the media list of WordPress' REST API still shows it, as for every uploaded file

@@ -124,6 +124,9 @@ priority 999, after every post type and taxonomy is registered, and resets
 the flag on <code class="prettyprint">wp_loaded</code>, once the rules are written. Not inline:
 the activation request never registers them. The deactivation hook
 unregisters them and flushes, so their rules do not outlive the plugin.</p>
+<p>On multisite the activation hook runs for one site only, however many sites
+the network activation covers. The other sites notice that their own rule is
+missing and flush themselves, at most once a day.</p>
 <p>Tested in <code class="prettyprint">tests/test-rewrite-lifecycle.php</code>.</p>
 </section>
 
@@ -164,6 +167,20 @@ unregisters them and flushes, so their rules do not outlive the plugin.</p>
 </h4>
 <dl class="phpdocumentor-table-of-contents">
             <dt class="phpdocumentor-table-of-contents__entry -constant -public">
+    <a class="" href="namespaces/default.html#constant_JPKCOM_ACFJOBS_ACTIVATED_OPTION">JPKCOM_ACFJOBS_ACTIVATED_OPTION</a>
+    <span>
+        &nbsp;: mixed&nbsp;= &#039;jpkcom_acfjobs_activated&#039;                            </span>
+</dt>
+<dd>Network option with the time of the last activation on a multisite</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -constant -public">
+    <a class="" href="namespaces/default.html#constant_JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION">JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION</a>
+    <span>
+        &nbsp;: mixed&nbsp;= &#039;jpkcom_acfjobs_flush_attempt&#039;                            </span>
+</dt>
+<dd>Option with the time a site of a multisite last tried to get its missing rule</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -constant -public">
     <a class="" href="namespaces/default.html#constant_JPKCOM_ACFJOBS_FLUSH_OPTION">JPKCOM_ACFJOBS_FLUSH_OPTION</a>
     <span>
         &nbsp;: mixed&nbsp;= &#039;jpkcom_acfjobs_flush_rewrite&#039;                            </span>
@@ -194,6 +211,20 @@ unregisters them and flushes, so their rules do not outlive the plugin.</p>
                                 &nbsp;: void    </span>
 </dt>
 <dd>Have the next request flush the rewrite rules (activation hook)</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acfjobs_rewrite_rule_missing">jpkcom_acfjobs_rewrite_rule_missing()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Whether the stored rules lack the rule for this site&#039;s single jobs</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acfjobs_may_repair_rewrites">jpkcom_acfjobs_may_repair_rewrites()</a>
+    <span>
+                                &nbsp;: bool    </span>
+</dt>
+<dd>Whether this site of a multisite has to flush because its rule is missing</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_acfjobs_apply_rewrite_flush">jpkcom_acfjobs_apply_rewrite_flush()</a>
@@ -227,6 +258,99 @@ unregisters them and flushes, so their rules do not outlive the plugin.</p>
 
         </h3>
                     <article class="phpdocumentor-element -constant -public ">
+    <h4 class="phpdocumentor-element__name" id="constant_JPKCOM_ACFJOBS_ACTIVATED_OPTION">
+        JPKCOM_ACFJOBS_ACTIVATED_OPTION
+        <a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_ACTIVATED_OPTION" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">66</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Network option with the time of the last activation on a multisite</p>
+
+    
+    <code class="phpdocumentor-signature phpdocumentor-code ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+        <span class="phpdocumentor-signature__type">mixed</span>
+    <span class="phpdocumentor-signature__name">JPKCOM_ACFJOBS_ACTIVATED_OPTION</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;jpkcom_acfjobs_activated&#039;</span>
+</code>
+
+
+        <section class="phpdocumentor-description"><p>An activation allows every site a new attempt: its rules may have been
+rebuilt without the plugin in the meantime.</p>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="constant_JPKCOM_ACFJOBS_ACTIVATED_OPTION_tags">
+        Tags
+        <a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_ACTIVATED_OPTION_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+        
+    </article>
+                    <article class="phpdocumentor-element -constant -public ">
+    <h4 class="phpdocumentor-element__name" id="constant_JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION">
+        JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION
+        <a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">54</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Option with the time a site of a multisite last tried to get its missing rule</p>
+
+    
+    <code class="phpdocumentor-signature phpdocumentor-code ">
+    <span class="phpdocumentor-signature__visibility">public</span>
+        <span class="phpdocumentor-signature__type">mixed</span>
+    <span class="phpdocumentor-signature__name">JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION</span>
+    = <span class="phpdocumentor-signature__default-value">&#039;jpkcom_acfjobs_flush_attempt&#039;</span>
+</code>
+
+
+    
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="constant_JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION_tags">
+        Tags
+        <a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+        
+    </article>
+                    <article class="phpdocumentor-element -constant -public ">
     <h4 class="phpdocumentor-element__name" id="constant_JPKCOM_ACFJOBS_FLUSH_OPTION">
         JPKCOM_ACFJOBS_FLUSH_OPTION
         <a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_FLUSH_OPTION" class="headerlink"><i class="fas fa-link"></i></a>
@@ -236,7 +360,7 @@ unregisters them and flushes, so their rules do not outlive the plugin.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">41</span>
+    <span class="phpdocumentor-element-found-in__line">45</span>
 
     </aside>
 
@@ -291,7 +415,7 @@ check costs no query.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">51</span>
+    <span class="phpdocumentor-element-found-in__line">76</span>
 
     </aside>
 
@@ -335,7 +459,7 @@ check costs no query.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">66</span>
+    <span class="phpdocumentor-element-found-in__line">91</span>
 
     </aside>
 
@@ -367,6 +491,107 @@ check costs no query.</p>
     
 </article>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acfjobs_rewrite_rule_missing">
+        jpkcom_acfjobs_rewrite_rule_missing()
+        <a href="namespaces/default.html#function_jpkcom_acfjobs_rewrite_rule_missing" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">112</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Whether the stored rules lack the rule for this site&#039;s single jobs</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acfjobs_rewrite_rule_missing</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+        <section class="phpdocumentor-description"><p>Core builds the rule here, so it has the front of this site's own permalink
+structure: the rules of a new site can contain <code class="prettyprint">blog/job/…</code> of the main
+site while its own URLs start with <code class="prettyprint">job/</code>.</p>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acfjobs_rewrite_rule_missing_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acfjobs_rewrite_rule_missing_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>False when permalinks are off, or no rules are stored: then
+WordPress builds them itself.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acfjobs_may_repair_rewrites">
+        jpkcom_acfjobs_may_repair_rewrites()
+        <a href="namespaces/default.html#function_jpkcom_acfjobs_may_repair_rewrites" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">144</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Whether this site of a multisite has to flush because its rule is missing</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acfjobs_may_repair_rewrites</span><span>(</span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">bool</span></code>
+
+        <section class="phpdocumentor-description"><p>At most once a day, so a site whose own code removes the rule does not flush
+on every request, and once more after each activation. Not in WP-CLI, where
+--skip-plugins and --skip-themes would leave out the rules of others.</p>
+</section>
+
+    
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acfjobs_may_repair_rewrites_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acfjobs_may_repair_rewrites_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">bool</span>
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_acfjobs_apply_rewrite_flush">
         jpkcom_acfjobs_apply_rewrite_flush()
         <a href="namespaces/default.html#function_jpkcom_acfjobs_apply_rewrite_flush" class="headerlink"><i class="fas fa-link"></i></a>
@@ -375,7 +600,7 @@ check costs no query.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">82</span>
+    <span class="phpdocumentor-element-found-in__line">173</span>
 
     </aside>
 
@@ -389,6 +614,7 @@ check costs no query.</p>
         <section class="phpdocumentor-description"><p>An installation that never ran the activation hook (updated from
 1.5.8 or earlier) has no flag yet; it gets '0', autoloaded, once - a
 missing option would cost a query on every request.</p>
+<p>On multisite a site whose rule is missing asks for the flush itself.</p>
 </section>
 
     
@@ -419,7 +645,7 @@ missing option would cost a query on every request.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">125</span>
+    <span class="phpdocumentor-element-found-in__line">224</span>
 
     </aside>
 
@@ -470,7 +696,7 @@ from the database, which holds the new rules.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/rewrite-lifecycle.php"><a href="files/includes-rewrite-lifecycle.html"><abbr title="includes/rewrite-lifecycle.php">rewrite-lifecycle.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">147</span>
+    <span class="phpdocumentor-element-found-in__line">246</span>
 
     </aside>
 
@@ -526,6 +752,8 @@ would write their rules again.</p>
                             <li class="phpdocumentor-on-this-page-section__title">Constants</li>
                 <li>
                     <ul class="phpdocumentor-list -clean">
+                                                    <li class=""><a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_ACTIVATED_OPTION">JPKCOM_ACFJOBS_ACTIVATED_OPTION</a></li>
+                                                    <li class=""><a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION">JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION</a></li>
                                                     <li class=""><a href="namespaces/default.html#constant_JPKCOM_ACFJOBS_FLUSH_OPTION">JPKCOM_ACFJOBS_FLUSH_OPTION</a></li>
                                             </ul>
                 </li>
@@ -536,7 +764,9 @@ would write their rules again.</p>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_apply_rewrite_flush">jpkcom_acfjobs_apply_rewrite_flush()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_clear_rewrite_flush">jpkcom_acfjobs_clear_rewrite_flush()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_deactivate_rewrites">jpkcom_acfjobs_deactivate_rewrites()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_may_repair_rewrites">jpkcom_acfjobs_may_repair_rewrites()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_rewrite_objects">jpkcom_acfjobs_rewrite_objects()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_rewrite_rule_missing">jpkcom_acfjobs_rewrite_rule_missing()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acfjobs_schedule_rewrite_flush">jpkcom_acfjobs_schedule_rewrite_flush()</a></li>
                                             </ul>
                 </li>

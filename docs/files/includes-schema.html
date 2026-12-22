@@ -168,6 +168,13 @@ Schema.org specifications for improved search engine visibility.</p>
 </dt>
 <dd>Generate Schema.org JobPosting JSON-LD for a single job post</dd>
 
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_jobs_schema_description">jpkcom_acf_jobs_schema_description()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>The description of a job for the structured data</dd>
+
     </dl>
 
 
@@ -188,7 +195,7 @@ Schema.org specifications for improved search engine visibility.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/schema.php"><a href="files/includes-schema.html"><abbr title="includes/schema.php">schema.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">40</span>
+    <span class="phpdocumentor-element-found-in__line">43</span>
 
     </aside>
 
@@ -207,9 +214,11 @@ Schema.org specifications for improved search engine visibility.</p>
 <li>Job location(s) with postal addresses</li>
 <li>Work type (on-site, remote/TELECOMMUTE)</li>
 <li>Base salary information</li>
-<li>Application contact/URL</li>
+<li>Application contact/URL, if the application button is shown</li>
 <li>Job benefits from taxonomy terms</li>
 </ul>
+<p>A job that is marked as filled has no JobPosting: search engines want the markup
+gone as soon as nobody can apply any more.</p>
 <p>The schema can be filtered using the 'jpkcom_acf_jobs_schema_job_posting' hook.</p>
 </section>
 
@@ -252,6 +261,71 @@ Schema.org specifications for improved search engine visibility.</p>
             </section>
 
 </article>
+                    <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_jobs_schema_description">
+        jpkcom_acf_jobs_schema_description()
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_schema_description" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/schema.php"><a href="files/includes-schema.html"><abbr title="includes/schema.php">schema.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">346</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">The description of a job for the structured data</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_jobs_schema_description</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">int&nbsp;</span><span class="phpdocumentor-signature__argument__name">$post_id</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>The short description and the texts of the content rows, as HTML. The texts are
+read unformatted: the formatted value runs shortcodes and embeds, which the page
+has already done once. Shortcodes are removed together with what they enclose,
+because they may be there to hide it.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$post_id</span>
+                : <span class="phpdocumentor-argument-list__argument__type">int</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Post ID of an unlocked job.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_jobs_schema_description_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_jobs_schema_description_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>HTML with the tags allowed in posts.</p>
+</section>
+
+            </section>
+
+</article>
             </section>
 
         
@@ -275,6 +349,7 @@ Schema.org specifications for improved search engine visibility.</p>
                 <li>
                     <ul class="phpdocumentor-list -clean">
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_get_schema_job_posting">jpkcom_acf_jobs_get_schema_job_posting()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_jobs_schema_description">jpkcom_acf_jobs_schema_description()</a></li>
                                             </ul>
                 </li>
                     </ul>

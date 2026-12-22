@@ -153,18 +153,18 @@
 </h4>
 <dl class="phpdocumentor-table-of-contents">
             <dt class="phpdocumentor-table-of-contents__entry -function -">
+    <a class="" href="namespaces/default.html#function_jpkcom_acf_value_to_text">jpkcom_acf_value_to_text()</a>
+    <span>
+                                &nbsp;: string    </span>
+</dt>
+<dd>Turn any ACF value into plain text</dd>
+
+            <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_render_acf_fields">jpkcom_render_acf_fields()</a>
     <span>
                                 &nbsp;: void    </span>
 </dt>
 <dd>Renders all ACF fields of a post with Bootstrap 5 markup and smart icons</dd>
-
-            <dt class="phpdocumentor-table-of-contents__entry -function -">
-    <a class="" href="namespaces/default.html#function_acf_get_field_label">acf_get_field_label()</a>
-    <span>
-                                &nbsp;: string    </span>
-</dt>
-<dd>Get ACF field label by field key or field name</dd>
 
             <dt class="phpdocumentor-table-of-contents__entry -function -">
     <a class="" href="namespaces/default.html#function_jpkcom_get_acf_field_label">jpkcom_get_acf_field_label()</a>
@@ -192,6 +192,70 @@
 
         </h3>
                     <article class="phpdocumentor-element -function - ">
+    <h4 class="phpdocumentor-element__name" id="function_jpkcom_acf_value_to_text">
+        jpkcom_acf_value_to_text()
+        <a href="namespaces/default.html#function_jpkcom_acf_value_to_text" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h4>
+    <aside class="phpdocumentor-element-found-in">
+    <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
+    :
+    <span class="phpdocumentor-element-found-in__line">29</span>
+
+    </aside>
+
+        <p class="phpdocumentor-summary">Turn any ACF value into plain text</p>
+
+    
+    <code class="phpdocumentor-code phpdocumentor-signature ">
+    <span class="phpdocumentor-signature__visibility"></span>
+                    <span class="phpdocumentor-signature__name">jpkcom_acf_value_to_text</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">mixed&nbsp;</span><span class="phpdocumentor-signature__argument__name">$value</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
+
+        <section class="phpdocumentor-description"><p>Taxonomy, post object and user fields return objects, which cannot be cast
+to a string. An object of an unknown class gives an empty text rather than
+its properties: those of a user or a post contain data nobody should see.</p>
+</section>
+
+        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
+    <dl class="phpdocumentor-argument-list">
+                    <dt class="phpdocumentor-argument-list__entry">
+                <span class="phpdocumentor-argument-list__argument__name">$value</span>
+                : <span class="phpdocumentor-argument-list__argument__type">mixed</span>
+                            </dt>
+            <dd class="phpdocumentor-argument-list__definition">
+                    <section class="phpdocumentor-description"><p>Value of a field, or a part of it.</p>
+</section>
+
+            </dd>
+            </dl>
+
+    
+    <h5 class="phpdocumentor-tag-list__heading" id="function_jpkcom_acf_value_to_text_tags">
+        Tags
+        <a href="namespaces/default.html#function_jpkcom_acf_value_to_text_tags" class="headerlink"><i class="fas fa-link"></i></a>
+
+    </h5>
+    <dl class="phpdocumentor-tag-list">
+                    <dt class="phpdocumentor-tag-list__entry">
+                <span class="phpdocumentor-tag__name">since</span>
+            </dt>
+                            <dd class="phpdocumentor-tag-list__definition">
+                                            <span class="phpdocumentor-tag-link">1.6.0</span>
+                                                                                                        
+                                    </dd>
+                        </dl>
+
+            <section>
+        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
+        <span class="phpdocumentor-signature__response_type">string</span>
+                    &mdash;
+                <section class="phpdocumentor-description"><p>Unescaped text; the parts of a list separated by commas.</p>
+</section>
+
+            </section>
+
+</article>
+                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_render_acf_fields">
         jpkcom_render_acf_fields()
         <a href="namespaces/default.html#function_jpkcom_render_acf_fields" class="headerlink"><i class="fas fa-link"></i></a>
@@ -200,7 +264,7 @@
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">36</span>
+    <span class="phpdocumentor-element-found-in__line">78</span>
 
     </aside>
 
@@ -219,7 +283,11 @@
 <li>True/False: Badge indicators</li>
 <li>Repeater: Responsive tables</li>
 <li>Groups: Nested definition lists</li>
+<li>Taxonomies and other objects: their name</li>
 </ul>
+<p>Prints nothing for a post whose password the visitor has not entered.</p>
+<p>jpkcom-acf-jobs and jpkcom-acf-references both contain this function, and the
+one loaded first is used for both. Keep the two copies identical.</p>
 </section>
 
         <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
@@ -262,69 +330,6 @@
     
 </article>
                     <article class="phpdocumentor-element -function - ">
-    <h4 class="phpdocumentor-element__name" id="function_acf_get_field_label">
-        acf_get_field_label()
-        <a href="namespaces/default.html#function_acf_get_field_label" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h4>
-    <aside class="phpdocumentor-element-found-in">
-    <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
-    :
-    <span class="phpdocumentor-element-found-in__line">242</span>
-
-    </aside>
-
-        <p class="phpdocumentor-summary">Get ACF field label by field key or field name</p>
-
-    
-    <code class="phpdocumentor-code phpdocumentor-signature ">
-    <span class="phpdocumentor-signature__visibility"></span>
-                    <span class="phpdocumentor-signature__name">acf_get_field_label</span><span>(</span><span class="phpdocumentor-signature__argument"><span class="phpdocumentor-signature__argument__type">string&nbsp;</span><span class="phpdocumentor-signature__argument__name">$field_key_or_name</span></span><span>)</span><span> : </span><span class="phpdocumentor-signature__response_type">string</span></code>
-
-        <section class="phpdocumentor-description"><p>Attempts to retrieve the field label from ACF. If not found,
-returns a formatted fallback based on the field name/key.</p>
-</section>
-
-        <h5 class="phpdocumentor-argument-list__heading">Parameters</h5>
-    <dl class="phpdocumentor-argument-list">
-                    <dt class="phpdocumentor-argument-list__entry">
-                <span class="phpdocumentor-argument-list__argument__name">$field_key_or_name</span>
-                : <span class="phpdocumentor-argument-list__argument__type">string</span>
-                            </dt>
-            <dd class="phpdocumentor-argument-list__definition">
-                    <section class="phpdocumentor-description"><p>Field key (e.g., 'field_abc123') or field name (e.g., 'job_title').</p>
-</section>
-
-            </dd>
-            </dl>
-
-    
-    <h5 class="phpdocumentor-tag-list__heading" id="function_acf_get_field_label_tags">
-        Tags
-        <a href="namespaces/default.html#function_acf_get_field_label_tags" class="headerlink"><i class="fas fa-link"></i></a>
-
-    </h5>
-    <dl class="phpdocumentor-tag-list">
-                    <dt class="phpdocumentor-tag-list__entry">
-                <span class="phpdocumentor-tag__name">since</span>
-            </dt>
-                            <dd class="phpdocumentor-tag-list__definition">
-                                            <span class="phpdocumentor-tag-link">1.0.0</span>
-                                                                                                        
-                                    </dd>
-                        </dl>
-
-            <section>
-        <h5 class="phpdocumentor-return-value__heading">Return values</h5>
-        <span class="phpdocumentor-signature__response_type">string</span>
-                    &mdash;
-                <section class="phpdocumentor-description"><p>Field label or formatted fallback string.</p>
-</section>
-
-            </section>
-
-</article>
-                    <article class="phpdocumentor-element -function - ">
     <h4 class="phpdocumentor-element__name" id="function_jpkcom_get_acf_field_label">
         jpkcom_get_acf_field_label()
         <a href="namespaces/default.html#function_jpkcom_get_acf_field_label" class="headerlink"><i class="fas fa-link"></i></a>
@@ -333,7 +338,7 @@ returns a formatted fallback based on the field name/key.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">284</span>
+    <span class="phpdocumentor-element-found-in__line">294</span>
 
     </aside>
 
@@ -410,7 +415,7 @@ returns a formatted fallback based on the field name/key.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/helpers.php"><a href="files/includes-helpers.html"><abbr title="includes/helpers.php">helpers.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">372</span>
+    <span class="phpdocumentor-element-found-in__line">382</span>
 
     </aside>
 
@@ -494,7 +499,7 @@ returns a formatted fallback based on the field name/key.</p>
                             <li class="phpdocumentor-on-this-page-section__title">Functions</li>
                 <li>
                     <ul class="phpdocumentor-list -clean">
-                                                    <li class=""><a href="namespaces/default.html#function_acf_get_field_label">acf_get_field_label()</a></li>
+                                                    <li class=""><a href="namespaces/default.html#function_jpkcom_acf_value_to_text">jpkcom_acf_value_to_text()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_get_acf_field_label">jpkcom_get_acf_field_label()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_human_readable_relative_date">jpkcom_human_readable_relative_date()</a></li>
                                                     <li class=""><a href="namespaces/default.html#function_jpkcom_render_acf_fields">jpkcom_render_acf_fields()</a></li>

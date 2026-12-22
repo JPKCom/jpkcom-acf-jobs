@@ -2967,7 +2967,7 @@ different shape.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2317</span>
+    <span class="phpdocumentor-element-found-in__line">2331</span>
 
     </aside>
 
@@ -3036,7 +3036,7 @@ job IDs rather than from one query per value.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">2687</span>
+    <span class="phpdocumentor-element-found-in__line">2701</span>
 
     </aside>
 
@@ -3136,7 +3136,7 @@ is an uncaught fatal on the declared 6.9 floor.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3470</span>
+    <span class="phpdocumentor-element-found-in__line">3487</span>
 
     </aside>
 
@@ -3215,7 +3215,7 @@ the rule it reports on.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3573</span>
+    <span class="phpdocumentor-element-found-in__line">3581</span>
 
     </aside>
 
@@ -3236,25 +3236,17 @@ listing has a page like any other and keeps its detail block.</p>
 <p>Three states answer false, and each of them is a redirect in
 includes/redirects.php:</p>
 <ol>
-<li>job_url is set — :32-86 sends every caller without manage_options to that
-target with a 307 before single-job.php runs.</li>
-<li>The job has expired — :132-173 sends every caller without edit_post to the
-job archive with a 307.</li>
+<li>The job has expired — every caller without edit_post is sent to the job
+archive with a 307.</li>
+<li>job_url is set to a web address — every caller without manage_options is
+sent to that target with a 307 before single-job.php runs. A mail address or
+phone number does not redirect, the page shows it.</li>
 <li>The post carries a password — no public page in any meaningful sense, and
 the reader's own gate refuses such a job outright.</li>
 </ol>
-<p>The job_url test mirrors redirects.php literally: ! empty() on the RAW value,
-NOT the trimmed value the reader compares. A url of &quot;   &quot; is not empty, so
-the site really does redirect to it, while a reader that trims first
-concludes the job does not redirect at all and returns everything. That
-difference is the whole reason this predicate exists as a second, independent
-decision rather than as a comment on the reader.</p>
-<p>The expiry test deliberately does NOT mirror redirects.php literally.
-redirects.php compares the stored value against a Y-m-d today as strings, and
-ACF hands out Ymd whenever the field's key reference row is missing — the
-state includes/wpml-acf-field-keys-fix.php exists to repair — so '20251130'
-&lt; '2026-01-15' holds only by accident of the same leading digits. The shared
-normaliser is used instead, which is also what the visibility rule compares.</p>
+<p>The job_url test is the function redirects.php uses. The expiry test is stricter
+than the one there: a value the shared normaliser cannot read withholds, see
+below.</p>
 <p>Nothing here throws for any input, and a false is always the safe answer: the
 caller may only ever narrow what it emits on the strength of it.</p>
 </section>
@@ -3307,7 +3299,7 @@ caller may only ever narrow what it emits on the strength of it.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3695</span>
+    <span class="phpdocumentor-element-found-in__line">3703</span>
 
     </aside>
 
@@ -3393,7 +3385,7 @@ block, never add one, so this is a narrowing and never a disclosure.</li>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3925</span>
+    <span class="phpdocumentor-element-found-in__line">3933</span>
 
     </aside>
 
@@ -3439,7 +3431,7 @@ loses the race.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">3976</span>
+    <span class="phpdocumentor-element-found-in__line">3984</span>
 
     </aside>
 
@@ -3483,7 +3475,7 @@ checked rather than assumed.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">4043</span>
+    <span class="phpdocumentor-element-found-in__line">4051</span>
 
     </aside>
 
@@ -3575,7 +3567,7 @@ site owner wants published; it goes to the log instead.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">4080</span>
+    <span class="phpdocumentor-element-found-in__line">4088</span>
 
     </aside>
 
@@ -3635,7 +3627,7 @@ site owner wants published; it goes to the log instead.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">4098</span>
+    <span class="phpdocumentor-element-found-in__line">4106</span>
 
     </aside>
 
@@ -3695,7 +3687,7 @@ site owner wants published; it goes to the log instead.</p>
     <aside class="phpdocumentor-element-found-in">
     <abbr class="phpdocumentor-element-found-in__file" title="includes/abilities.php"><a href="files/includes-abilities.html"><abbr title="includes/abilities.php">abilities.php</abbr></a></abbr>
     :
-    <span class="phpdocumentor-element-found-in__line">4116</span>
+    <span class="phpdocumentor-element-found-in__line">4124</span>
 
     </aside>
 
