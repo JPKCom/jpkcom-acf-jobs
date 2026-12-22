@@ -191,12 +191,16 @@ if ( function_exists( $fn( 'rewrite_objects' ) ) ) {
 		public function using_permalinks(): bool {
 			return $this->permalinks;
 		}
-		// The two rules core builds around the one that is looked for.
+		// Core writes `$1` for as long as it does not rebuild the stored rules.
+		public function preg_index( $number ): string {
+			return '$' . $number;
+		}
+		// Two of the rules core builds, the one that is looked for included.
 		public function generate_rewrite_rules( $struct, ...$rest ): array {
 			$base = str_replace( '%job%', '', ltrim( $struct, '/' ) );
 			return [
-				$base . '([^/]+)/embed/?$'           => 'index.php?job=$matches[1]&embed=true',
-				$base . '([^/]+)(?:/([0-9]+))?/?$'   => 'index.php?job=$matches[1]&page=$matches[2]',
+				$base . '([^/]+)/embed/?$'           => 'index.php?job=$1&embed=true',
+				$base . '([^/]+)(?:/([0-9]+))?/?$'   => 'index.php?job=$1&page=$2',
 			];
 		}
 	};
