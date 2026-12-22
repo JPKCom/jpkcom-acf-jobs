@@ -156,6 +156,16 @@ require_once JPKCOM_ACFJOBS_PLUGIN_PATH . 'includes/password-protection.php';
 
 
 /**
+ * Keep unpublished companies, locations and jobs off the website
+ *
+ * Not overridable, for the same reason.
+ *
+ * @since 1.6.0
+ */
+require_once JPKCOM_ACFJOBS_PLUGIN_PATH . 'includes/unpublished-relations.php';
+
+
+/**
  * Load media functions
  *
  * @since 1.0.0
