@@ -3,7 +3,7 @@
 **Plugin Name:** JPKCom ACF Jobs  
 **Plugin URI:** https://github.com/JPKCom/jpkcom-acf-jobs  
 **Description:** Job application plugin for ACF  
-**Version:** 1.5.12  
+**Version:** 1.6.0  
 **Author:** Jean Pierre Kolb <jpk@jpkc.com>  
 **Author URI:** https://www.jpkc.com/  
 **Contributors:** JPKCom  
@@ -13,7 +13,7 @@
 **Tested up to:** 7.2  
 **Requires PHP:** 8.3  
 **Network:** true  
-**Stable tag:** 1.5.12  
+**Stable tag:** 1.6.0  
 **License:** GPL-2.0-or-later  
 **License URI:** https://www.gnu.org/licenses/gpl-2.0.html  
 **Text Domain:** jpkcom-acf-jobs  
@@ -471,7 +471,7 @@ removes them again, the plugin tries once a day.
 
 ## Changelog
 
-### 1.6.0 (unreleased)
+### 1.6.0
 * Changed: companies and locations that are not published no longer appear on the website. Until now a company or location that was a draft, private, pending or scheduled was still shown on every job linked to it, with logo, website and address, and in the structured data for search engines. **If a company or location is missing after the update, it is not published: open it and publish it.** The link is not lost, and nothing changes in the editor. If a job has no published company left, its structured data calls the employer "confidential", as for a job without a company
 * Changed: the page of an entry in the embed format (`/embed/`, which other websites show as a preview) is WordPress' own small card again. Until now it contained the complete job page
 * Changed: the `jpkcom_acf_jobs_final_template` filter now also runs for the single and archive pages of this plugin, as the README always described. Until now it was skipped exactly there. **If your site contains code for this filter that never had an effect, check it before you update**
