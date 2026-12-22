@@ -217,7 +217,7 @@ This plugin relies on ACF Pro's powerful field group system to provide flexible 
 3. Fill in the ACF fields: job type, location, company, salary, etc.
 4. Add job attributes (benefits, requirements) using the taxonomy on the right
 5. Set an expiry date if the position is time-limited. After that day the page redirects to the job archive, and the
-   job is left out of the lists, the XML sitemap and the links to the previous and next job
+   job is left out of the lists, the XML sitemap, the search of your website and the links to the previous and next job
 6. Publish the job
 
 The URL field of a job sends visitors to another website or page instead of the job page. With a mail address
@@ -259,7 +259,7 @@ add_filter( 'jpkcom_acf_jobs_schema_job_posting', static function ( $schema, $po
 
 ### Which jobs are in the XML sitemap?
 
-All published jobs that have not expired, in the sitemaps of WordPress, Rank Math and Yoast SEO. Rank Math stores its finished sitemap: a job that expires overnight disappears when Rank Math renews it, for example as soon as any job is saved. In another sitemap plugin you have to exclude expired jobs yourself.
+All published jobs that have not expired, in the sitemaps of WordPress, Rank Math and Yoast SEO. Rank Math stores its finished sitemap; the plugin has the part with the jobs renewed once a day. A job that redirects to an external URL is still listed. In another sitemap plugin you have to exclude expired jobs yourself.
 
 ### How do I protect a job with a password?
 
@@ -480,15 +480,15 @@ removes them again, the plugin tries once a day.
 * Fixed: with WPML, finishing a translation copied hidden data of other plugins from the original into the translation, for example its SEO title, and could damage it. Only the field keys of ACF are copied now. Data that was copied before stays as it is
 * Fixed: `jpkcom_render_acf_fields()` stopped the page with an error for fields that return terms, posts or users. It now shows their names
 * Security: currency and period of the salary are escaped on the job page. An author could store a script there with a manipulated request. Update ACF Pro too, see below. **If your theme has its own copy of `partials/job/job_base_salary_group.php` or `partials/job/job_application_shortcode.php`, the error is still in there: compare it with the new file**
-* Security: HTML around the application shortcode is filtered like post content, so a script in this field no longer runs. The output of the shortcode itself, for example a form, is unchanged. **If somebody entered other HTML than the shortcode there, such as an `<iframe>` or `<script>` of an applicant system, it is no longer shown: use a shortcode or the application button instead**
+* Security: HTML around the application shortcode is filtered like post content, so a script in this field no longer runs. The output of the shortcode itself, for example a form, is unchanged. **If somebody entered other HTML than the shortcode there, such as the `<script>` or `<form>` of an applicant system, it is no longer shown: use a shortcode or the application button instead.** An `<iframe>` stays
 * Changed: a job that is marked as already filled has no structured data any more, as Google asks for. Its page stays online. Administrators read the reason in the debug panel below the job
 * Changed: the structured data contains the full job description instead of the short description only
 * Changed: the structured data no longer contains `directApply`, and the address of the application button only if the button is switched on. Until now the address of a hidden button was public. How to add `directApply` yourself: see the FAQ
 * Changed: a home office job is only marked as remote in the structured data if its location has a country. Google rejects the mark without one. **Give your home office jobs a location with a country**
 * Changed: an expired job with an external URL redirects to the job archive, like every expired job. Until now visitors were still sent to the external application page
-* Changed: expired jobs are no longer in the XML sitemap (WordPress, Rank Math, Yoast SEO) and are skipped by the links to the previous and next job
+* Changed: expired jobs are no longer in the XML sitemap (WordPress, Rank Math, Yoast SEO) or in the search of your website, and are skipped by the links to the previous and next job
 * Changed: the job list shortcode shows "No jobs found." when no job matches. Until now it showed nothing
-* Fixed: a mail address or phone number as the URL of a job led visitors to an error page. The job page is now shown, with the address as a button. A URL without a scheme (`//example.com/`) leads to that website instead of an error page, and a URL saved by an author no longer has `&amp;` in it
+* Fixed: a mail address or phone number as the URL of a job led visitors to an error page. The job page is now shown, with the address as a button. If your theme has its own copy of `partials/job/job_application_button.php`, take over the new part of the file, or the button is missing. A URL without a scheme (`//example.com/`) leads to that website instead of an error page, and a URL saved by an author no longer has `&amp;` in it
 * Fixed: titles, companies, places and terms had HTML codes such as `&#038;` in the structured data and in the answers of the abilities
 * Fixed: a company logo without alternative text gets the name of the company, and the star of a featured job has a text for screen readers
 * Fixed: with ACF Pro switched off the job pages stopped with an error. The theme now shows them without the fields

@@ -119,6 +119,10 @@ function current_time( string $type ): string {
 function get_option( string $name, mixed $default = false ): mixed {
 	return $GLOBALS['options'][ $name ] ?? $default;
 }
+function update_option( string $name, mixed $value, mixed $autoload = null ): bool {
+	$GLOBALS['options'][ $name ] = $value;
+	return true;
+}
 function get_bloginfo( string $show = '' ): string {
 	return 'Site &amp; Co';
 }
@@ -172,6 +176,31 @@ function wp_kses_post( string $html ): string {
 	$html = (string) preg_replace( '~</?(script|form|input|iframe)\b[^>]*>~i', '', $html );
 	return (string) preg_replace( '~&(?!#?\w+;)~', '&amp;', $html );
 }
+function wp_kses_allowed_html( string $context = '' ): array {
+	return [ 'p' => [ 'class' => true ], 'a' => [ 'href' => true ] ];
+}
+// Drops every tag and attribute that is not in the list, like core.
+function wp_kses( string $html, array $allowed ): string {
+	$html = (string) preg_replace_callback(
+		'~<(/?)(\w+)([^>]*)>~',
+		static function ( array $m ) use ( $allowed ): string {
+			$tag = strtolower( $m[2] );
+			if ( ! isset( $allowed[ $tag ] ) ) {
+				return '';
+			}
+			preg_match_all( '~([\w-]+)(?:="([^"]*)")?~', $m[3], $attributes, PREG_SET_ORDER );
+			$kept = '';
+			foreach ( $attributes as $attribute ) {
+				if ( isset( $allowed[ $tag ][ strtolower( $attribute[1] ) ] ) && ! str_starts_with( $attribute[2] ?? '', 'javascript:' ) ) {
+					$kept .= ' ' . $attribute[0];
+				}
+			}
+			return "<{$m[1]}{$tag}{$kept}>";
+		},
+		$html
+	);
+	return (string) preg_replace( '~&(?!#?\w+;)~', '&amp;', $html );
+}
 function wpautop( string $text ): string {
 	return implode( "\n", array_map( static fn( string $p ): string => "<p>{$p}</p>", array_filter( preg_split( '~\n\s*\n~', trim( $text ) ) ) ) );
 }
@@ -219,6 +248,12 @@ function wp_safe_redirect( string $url, int $status = 302 ): never {
 }
 class WP_Query {
 	public array $posts;
+	public function is_main_query(): bool {
+		return $this->args['main'] ?? false;
+	}
+	public function is_search(): bool {
+		return $this->args['search'] ?? false;
+	}
 	public function __construct( public array $args = [] ) {
 		$GLOBALS['query'] = $args;
 		$this->posts      = $GLOBALS['found'];
@@ -424,6 +459,9 @@ $html = partial( 'job/job_application_shortcode' );
 chk( 'application shortcode: a script around it is removed, the form is not', ! str_contains( $html, '<script' ) && str_contains( $html, '<form' ), $html );
 job( [ 'job_application_show_shortcode' => true, 'job_application_shortcode' => '[form x="a=1&b=2"]' ] );
 chk( 'an ordinary shortcode gets its attributes as before', str_contains( partial( 'job/job_application_shortcode' ), 'data-x="a=1&amp;b=2"' ), partial( 'job/job_application_shortcode' ) );
+job( [ 'job_application_show_shortcode' => true, 'job_application_shortcode' => '<iframe src="https://ats.example/embed" height="600" srcdoc="x" onload="evil()"></iframe>' ] );
+$html = partial( 'job/job_application_shortcode' );
+chk( 'the iframe of an applicant system stays, without srcdoc and events', str_contains( $html, '<iframe src="https://ats.example/embed" height="600"></iframe>' ), $html );
 job( [ 'job_application_show_shortcode' => true, 'job_application_shortcode' => 12 ] );
 chk( 'a number in the shortcode field does not stop the page', str_contains( partial( 'job/job_application_shortcode' ), '12' ), partial( 'job/job_application_shortcode' ) );
 
@@ -477,7 +515,7 @@ chk( "WordPress' sitemap: expiry condition beside the condition of another plugi
 chk( 'and nothing about job_featured: such a job has a page', ! str_contains( $json, 'job_featured' ) );
 chk( 'other post types are unchanged', apply_filters( 'wp_sitemaps_posts_query_args', $own, 'post' ) === $own );
 
-foreach ( [ 'rank_math/sitemap/get_posts/where' => 'p.ID', 'rank_math/sitemap/post_count/where' => 'p.ID', 'wpseo_posts_where' => 'wp_posts.ID', 'wpseo_typecount_where' => 'wp_posts.ID' ] as $hook => $column ) {
+foreach ( [ 'rank_math/sitemap/get_posts/where' => 'p.ID', 'rank_math/sitemap/post_count/where' => 'p.ID', 'rank_math/html_sitemap/get_posts/where' => 'p.ID', 'wpseo_posts_where' => 'wp_posts.ID', 'wpseo_typecount_where' => 'wp_posts.ID' ] as $hook => $column ) {
 	$sql = apply_filters( $hook, false, 'job' );
 	chk( "{$hook}: expired jobs excluded by {$column}", is_string( $sql ) && str_starts_with( ltrim( $sql ), 'AND NOT EXISTS' ) && str_contains( $sql, "= {$column} " ) && str_contains( $sql, "'2026-01-15'" ), $sql );
 	chk( "{$hook}: no percent sign, the SQL is prepared again", is_string( $sql ) && ! str_contains( $sql, '%' ) );
@@ -489,6 +527,25 @@ foreach ( [ 'get_previous_post_where', 'get_next_post_where' ] as $hook ) {
 	chk( "{$hook}: expired jobs are skipped", str_starts_with( $sql, 'WHERE 1 AND NOT EXISTS' ) && str_contains( $sql, '= p.ID ' ), $sql );
 	chk( "{$hook}: only between jobs", apply_filters( $hook, 'WHERE 1', false, '', 'category', $GLOBALS['posts'][3] ) === 'WHERE 1' );
 }
+
+eval( 'namespace RankMath\Sitemap; class Cache { public static array $calls = []; public static function invalidate_storage( ?string $type = null ): void { self::$calls[] = $type; } }' );
+apply_filters( 'rank_math/sitemap/enable_caching', false );
+chk( 'Rank Math stores nothing: nothing to renew', RankMath\Sitemap\Cache::$calls === [] );
+chk( 'Rank Math keeps its setting', apply_filters( 'rank_math/sitemap/enable_caching', true ) === true );
+apply_filters( 'rank_math/sitemap/enable_caching', true );
+chk( 'the stored sitemap of the jobs is renewed once a day', RankMath\Sitemap\Cache::$calls === [ 'job' ], RankMath\Sitemap\Cache::$calls );
+$GLOBALS['options']['jpkcom_acf_jobs_sitemap_day'] = '2026-01-14';
+apply_filters( 'rank_math/sitemap/enable_caching', true );
+chk( 'and again the next day', RankMath\Sitemap\Cache::$calls === [ 'job', 'job' ], RankMath\Sitemap\Cache::$calls );
+
+// --- Site search ----------------------------------------------------------------------------
+
+echo "\nSite search\n";
+
+$sql = apply_filters( 'posts_where', ' AND 1', new WP_Query( [ 'main' => true, 'search' => true ] ) );
+chk( 'expired jobs are left out, other post types stay', str_starts_with( $sql, " AND 1 AND ( wp_posts.post_type <> 'job' OR NOT EXISTS (" ) && str_contains( $sql, "'2026-01-15'" ) && substr_count( $sql, '(' ) === substr_count( $sql, ')' ), $sql );
+chk( 'other pages of the website: unchanged', apply_filters( 'posts_where', ' AND 1', new WP_Query( [ 'main' => true ] ) ) === ' AND 1' );
+chk( 'search of another query, for example REST: unchanged', apply_filters( 'posts_where', ' AND 1', new WP_Query( [ 'search' => true ] ) ) === ' AND 1' );
 
 echo "\n{$pass} passed, {$fail} failed\n";
 exit( $fail === 0 ? 0 : 1 );

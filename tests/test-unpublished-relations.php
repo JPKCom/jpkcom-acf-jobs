@@ -127,7 +127,7 @@ function formatted( mixed $value, array $field, array $request = [] ): mixed {
 	return apply_filters( 'acf/format_value', $value, 1, $field );
 }
 function ids( mixed $value ): mixed {
-	return is_array( $value ) ? array_map( static fn( mixed $p ): mixed => is_object( $p ) ? $p->ID : $p, $value ) : $value;
+	return is_array( $value ) ? array_map( static fn( mixed $p ): mixed => is_object( $p ) ? ( $p->ID ) : $p, $value ) : $value;
 }
 
 // --- Checks --------------------------------------------------------------------

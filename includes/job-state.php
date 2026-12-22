@@ -297,8 +297,70 @@ function jpkcom_acf_jobs_seo_sitemap_where( mixed $where, mixed $post_type = '' 
 }
 add_filter( 'rank_math/sitemap/get_posts/where', 'jpkcom_acf_jobs_seo_sitemap_where', 10, 2 );
 add_filter( 'rank_math/sitemap/post_count/where', 'jpkcom_acf_jobs_seo_sitemap_where', 10, 2 );
+add_filter( 'rank_math/html_sitemap/get_posts/where', 'jpkcom_acf_jobs_seo_sitemap_where', 10, 2 );
 add_filter( 'wpseo_posts_where', 'jpkcom_acf_jobs_seo_sitemap_where', 10, 2 );
 add_filter( 'wpseo_typecount_where', 'jpkcom_acf_jobs_seo_sitemap_where', 10, 2 );
+
+
+/**
+ * Renew Rank Math's stored sitemap of the jobs once a day
+ *
+ * Rank Math keeps a sitemap until a job is saved. A job expires without being
+ * saved. Rank Math asks this filter before it reads the stored file.
+ *
+ * @since 1.6.0
+ *
+ * @param mixed $enabled Whether Rank Math stores its sitemaps.
+ * @return mixed The given value.
+ */
+function jpkcom_acf_jobs_renew_rank_math_sitemap( mixed $enabled ): mixed {
+
+    $today = current_time( 'Y-m-d' );
+
+    if ( $enabled && is_callable( [ 'RankMath\Sitemap\Cache', 'invalidate_storage' ] ) && get_option( 'jpkcom_acf_jobs_sitemap_day' ) !== $today ) {
+
+        update_option( 'jpkcom_acf_jobs_sitemap_day', $today, false );
+
+        \RankMath\Sitemap\Cache::invalidate_storage( 'job' );
+
+    }
+
+    return $enabled;
+
+}
+add_filter( 'rank_math/sitemap/enable_caching', 'jpkcom_acf_jobs_renew_rank_math_sitemap' );
+
+
+/**
+ * Leave expired jobs out of the site search
+ *
+ * A click on such a result only led to the job archive. Only the main query of the
+ * website: wp-admin and the REST API keep finding them, because editors work with
+ * both. The archive and the lists have their own rule.
+ *
+ * @since 1.6.0
+ *
+ * @param string   $where SQL conditions.
+ * @param WP_Query $query The query.
+ * @return string SQL conditions.
+ */
+function jpkcom_acf_jobs_search_where( string $where, WP_Query $query ): string {
+
+    global $wpdb;
+
+    if ( is_admin() || ! $query->is_main_query() || ! $query->is_search() ) {
+
+        return $where;
+
+    }
+
+    // Other post types in the same result may have a field of the same name.
+    $not_expired = substr( string: jpkcom_acf_jobs_not_expired_sql( id_column: "{$wpdb->posts}.ID" ), offset: strlen( string: ' AND ' ) );
+
+    return $where . " AND ( {$wpdb->posts}.post_type <> 'job' OR {$not_expired} )";
+
+}
+add_filter( 'posts_where', 'jpkcom_acf_jobs_search_where', 10, 2 );
 
 
 /**
