@@ -10,6 +10,8 @@
  * Run with:
  *     php tests/test-rewrite-lifecycle.php
  *
+ * Since 1.6.0 also the repair of the other sites of a multisite.
+ *
  * @package JPKCom_ACF_Jobs
  * @since 1.5.9
  */
@@ -33,6 +35,10 @@ function check( string $label, bool $ok, string $detail = '' ): void {
 	}
 }
 
+function chk_flush( string $label, bool $expected, bool $flushed ): void {
+	check( $label, $expected === $flushed );
+}
+
 // --- WordPress stand-ins -----------------------------------------------------
 
 $GLOBALS['opts']       = [];
@@ -40,6 +46,10 @@ $GLOBALS['autoload']   = [];
 $GLOBALS['calls']      = [];
 $GLOBALS['post_types'] = [];
 $GLOBALS['taxonomies'] = [];
+$GLOBALS['multisite']  = false;
+$GLOBALS['network']    = [];
+
+define( 'DAY_IN_SECONDS', 86400 );
 
 function get_option( $name, $default = false ) {
 	return array_key_exists( $name, $GLOBALS['opts'] ) ? $GLOBALS['opts'][ $name ] : $default;
@@ -57,6 +67,16 @@ function update_option( $name, $value, $autoload = null ) {
 	$GLOBALS['opts'][ $name ]     = $value;
 	$GLOBALS['autoload'][ $name ] = $autoload;
 	$GLOBALS['calls'][]           = "update_option:{$name}={$value}";
+	return true;
+}
+function is_multisite() {
+	return $GLOBALS['multisite'];
+}
+function get_site_option( $name, $default = false ) {
+	return $GLOBALS['network'][ $name ] ?? $default;
+}
+function update_site_option( $name, $value ) {
+	$GLOBALS['network'][ $name ] = $value;
 	return true;
 }
 function flush_rewrite_rules( $hard = true ) {
@@ -159,6 +179,66 @@ if ( function_exists( $fn( 'rewrite_objects' ) ) ) {
 	$GLOBALS['calls'] = [];
 	( $fn( 'apply_rewrite_flush' ) )();
 	check( 'missing flag: created as 0, autoloaded, no flush', [ "add_option:{$opt}=0" ] === $GLOBALS['calls'] && true === $GLOBALS['autoload'][ $opt ], json_encode( $GLOBALS['calls'] ) );
+
+	// Multisite: a network activation runs the hook for one site only. The other
+	// sites notice that their rule is missing. Red against 1.5.12: they stored '0'
+	// and answered 404 until somebody saved the permalinks there by hand.
+	$GLOBALS['wp_rewrite'] = new class() {
+		public string $front              = '';
+		public bool $permalinks           = true;
+		public array $rules               = [];
+		public array $extra_permastructs  = [];
+		public function using_permalinks(): bool {
+			return $this->permalinks;
+		}
+		// The two rules core builds around the one that is looked for.
+		public function generate_rewrite_rules( $struct, ...$rest ): array {
+			$base = str_replace( '%job%', '', ltrim( $struct, '/' ) );
+			return [
+				$base . '([^/]+)/embed/?$'           => 'index.php?job=$matches[1]&embed=true',
+				$base . '([^/]+)(?:/([0-9]+))?/?$'   => 'index.php?job=$matches[1]&page=$matches[2]',
+			];
+		}
+	};
+	$own     = 'job/([^/]+)(?:/([0-9]+))?/?$';
+	$attempt = 'jpkcom_acfjobs_flush_attempt';
+	$site    = static function ( array $opts, string $front = '/' ) use ( $fn ): array {
+		$GLOBALS['opts']                           = $opts;
+		$GLOBALS['autoload']                       = [];
+		$GLOBALS['calls']                          = [];
+		$GLOBALS['wp_rewrite']->extra_permastructs = [ 'job' => [ 'struct' => $front . 'job/%job%', 'ep_mask' => 1, 'paged' => true, 'feed' => true, 'forcomments' => false, 'walk_dirs' => true, 'endpoints' => true ] ];
+		( $fn( 'apply_rewrite_flush' ) )();
+		return $GLOBALS['calls'];
+	};
+	$flushed = static fn( array $calls ): bool => in_array( 'flush:soft', $calls, true );
+	$without = [ 'rewrite_rules' => [ '([^/]+)/?$' => 'index.php?name=$matches[1]' ] ];
+	$with    = [ 'rewrite_rules' => [ $own => 'index.php?job=$matches[1]&page=$matches[2]' ] ];
+
+	chk_flush( 'single site: a missing rule changes nothing', false, $flushed( $site( $without + [ $opt => '0' ] ) ) );
+
+	$GLOBALS['multisite'] = true;
+	chk_flush( 'multisite: a site without any flag flushes', true, $flushed( $site( $without ) ) );
+	chk_flush( 'multisite: a site that already stored 0 flushes', true, $flushed( $site( $without + [ $opt => '0' ] ) ) );
+	check( 'multisite: through the flag, so a parallel request flushes too', '1' === $GLOBALS['opts'][ $opt ] );
+	check( 'multisite: the time of the attempt is stored, autoloaded', time() - ( $GLOBALS['opts'][ $attempt ] ?? 0 ) < 5 && true === ( $GLOBALS['autoload'][ $attempt ] ?? null ) );
+	chk_flush( 'multisite: a site that has its rule does not flush', false, $flushed( $site( $with + [ $opt => '0' ] ) ) );
+	chk_flush( 'multisite: the rule with the prefix of another site does not count', true, $flushed( $site( [ 'rewrite_rules' => [ 'blog/' . $own => 'index.php?job=$matches[1]&page=$matches[2]' ], $opt => '0' ] ) ) );
+	chk_flush( 'multisite: the main site has its rule with that prefix', false, $flushed( $site( [ 'rewrite_rules' => [ 'blog/' . $own => 'index.php?job=$matches[1]&page=$matches[2]' ], $opt => '0' ], '/blog/' ) ) );
+
+	chk_flush( 'multisite: not twice within a day', false, $flushed( $site( $without + [ $opt => '0', $attempt => time() - 86000 ] ) ) );
+	chk_flush( 'multisite: again after a day', true, $flushed( $site( $without + [ $opt => '0', $attempt => time() - 86401 ] ) ) );
+	chk_flush( 'multisite: a time in the future does not block', true, $flushed( $site( $without + [ $opt => '0', $attempt => time() + 999 ] ) ) );
+
+	$GLOBALS['opts'] = [];
+	( $fn( 'schedule_rewrite_flush' ) )();
+	chk_flush( 'multisite: an activation allows a new attempt on the same day', true, $flushed( $site( $without + [ $opt => '0', $attempt => time() - 60 ] ) ) );
+	$GLOBALS['network'] = [];
+
+	chk_flush( 'multisite: no rules stored, WordPress builds them itself', false, $flushed( $site( [ 'rewrite_rules' => '', $opt => '0' ] ) ) );
+	$GLOBALS['wp_rewrite']->permalinks = false;
+	chk_flush( 'multisite: plain permalinks need no rule', false, $flushed( $site( $without + [ $opt => '0' ] ) ) );
+	$GLOBALS['multisite'] = false;
+	unset( $GLOBALS['wp_rewrite'] );
 
 	// Deactivation.
 	foreach ( $objects['post_types'] as $pt ) {

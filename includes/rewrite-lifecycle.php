@@ -17,6 +17,10 @@
  * the activation request never registers them. The deactivation hook
  * unregisters them and flushes, so their rules do not outlive the plugin.
  *
+ * On multisite the activation hook runs for one site only, however many sites
+ * the network activation covers. The other sites notice that their own rule is
+ * missing and flush themselves, at most once a day.
+ *
  * Tested in `tests/test-rewrite-lifecycle.php`.
  *
  * @package JPKCom_ACF_Jobs
@@ -39,6 +43,27 @@ if ( ! defined( 'JPKCOM_ACFJOBS_FLUSH_OPTION' ) ) {
 	 * @since 1.5.9
 	 */
 	define( 'JPKCOM_ACFJOBS_FLUSH_OPTION', 'jpkcom_acfjobs_flush_rewrite' );
+}
+
+if ( ! defined( 'JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION' ) ) {
+	/**
+	 * Option with the time a site of a multisite last tried to get its missing rule
+	 *
+	 * @since 1.6.0
+	 */
+	define( 'JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION', 'jpkcom_acfjobs_flush_attempt' );
+}
+
+if ( ! defined( 'JPKCOM_ACFJOBS_ACTIVATED_OPTION' ) ) {
+	/**
+	 * Network option with the time of the last activation on a multisite
+	 *
+	 * An activation allows every site a new attempt: its rules may have been
+	 * rebuilt without the plugin in the meantime.
+	 *
+	 * @since 1.6.0
+	 */
+	define( 'JPKCOM_ACFJOBS_ACTIVATED_OPTION', 'jpkcom_acfjobs_activated' );
 }
 
 if ( ! function_exists( 'jpkcom_acfjobs_rewrite_objects' ) ) {
@@ -65,6 +90,66 @@ if ( ! function_exists( 'jpkcom_acfjobs_schedule_rewrite_flush' ) ) {
 	 */
 	function jpkcom_acfjobs_schedule_rewrite_flush(): void {
 		update_option( JPKCOM_ACFJOBS_FLUSH_OPTION, '1', true );
+
+		if ( is_multisite() ) {
+			update_site_option( JPKCOM_ACFJOBS_ACTIVATED_OPTION, time() );
+		}
+	}
+}
+
+if ( ! function_exists( 'jpkcom_acfjobs_rewrite_rule_missing' ) ) {
+	/**
+	 * Whether the stored rules lack the rule for this site's single jobs
+	 *
+	 * Core builds the rule here, so it has the front of this site's own permalink
+	 * structure: the rules of a new site can contain `blog/job/…` of the main
+	 * site while its own URLs start with `job/`.
+	 *
+	 * @since 1.6.0
+	 * @return bool False when permalinks are off, or no rules are stored: then
+	 *              WordPress builds them itself.
+	 */
+	function jpkcom_acfjobs_rewrite_rule_missing(): bool {
+		global $wp_rewrite;
+
+		$rules  = get_option( 'rewrite_rules' );
+		$struct = $wp_rewrite->extra_permastructs['job'] ?? null;
+
+		if ( ! $wp_rewrite->using_permalinks() || ! is_array( $rules ) || [] === $rules || ! is_array( $struct ) ) {
+			return false;
+		}
+
+		$own = array_search(
+			'index.php?job=$matches[1]&page=$matches[2]',
+			$wp_rewrite->generate_rewrite_rules( $struct['struct'], $struct['ep_mask'], $struct['paged'], $struct['feed'], $struct['forcomments'], $struct['walk_dirs'], $struct['endpoints'] ),
+			true
+		);
+
+		return is_string( $own ) && ! isset( $rules[ $own ] );
+	}
+}
+
+if ( ! function_exists( 'jpkcom_acfjobs_may_repair_rewrites' ) ) {
+	/**
+	 * Whether this site of a multisite has to flush because its rule is missing
+	 *
+	 * At most once a day, so a site whose own code removes the rule does not flush
+	 * on every request, and once more after each activation. Not in WP-CLI, where
+	 * --skip-plugins and --skip-themes would leave out the rules of others.
+	 *
+	 * @since 1.6.0
+	 * @return bool
+	 */
+	function jpkcom_acfjobs_may_repair_rewrites(): bool {
+		if ( ! is_multisite() || ( defined( 'WP_CLI' ) && WP_CLI ) || ! jpkcom_acfjobs_rewrite_rule_missing() ) {
+			return false;
+		}
+
+		$attempt = (int) get_option( JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION, 0 );
+		$elapsed = time() - $attempt;
+
+		// Negative: the clock was set back since.
+		return $elapsed < 0 || $elapsed >= DAY_IN_SECONDS || $attempt <= (int) get_site_option( JPKCOM_ACFJOBS_ACTIVATED_OPTION, 0 );
 	}
 }
 
@@ -76,6 +161,8 @@ if ( ! function_exists( 'jpkcom_acfjobs_apply_rewrite_flush' ) ) {
 	 * 1.5.8 or earlier) has no flag yet; it gets '0', autoloaded, once - a
 	 * missing option would cost a query on every request.
 	 *
+	 * On multisite a site whose rule is missing asks for the flush itself.
+	 *
 	 * @since 1.5.9
 	 * @return void
 	 */
@@ -84,7 +171,14 @@ if ( ! function_exists( 'jpkcom_acfjobs_apply_rewrite_flush' ) ) {
 
 		if ( null === $flag ) {
 			add_option( JPKCOM_ACFJOBS_FLUSH_OPTION, '0', '', true );
-			return;
+		}
+
+		// Through the flag, so that parallel requests flush too until the rules
+		// are written.
+		if ( '1' !== $flag && jpkcom_acfjobs_may_repair_rewrites() ) {
+			update_option( JPKCOM_ACFJOBS_FLUSH_ATTEMPT_OPTION, time(), true );
+			update_option( JPKCOM_ACFJOBS_FLUSH_OPTION, '1', true );
+			$flag = '1';
 		}
 
 		if ( '1' !== $flag ) {
