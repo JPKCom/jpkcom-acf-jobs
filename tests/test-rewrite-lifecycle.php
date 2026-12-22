@@ -54,6 +54,10 @@ define( 'DAY_IN_SECONDS', 86400 );
 function get_option( $name, $default = false ) {
 	return array_key_exists( $name, $GLOBALS['opts'] ) ? $GLOBALS['opts'][ $name ] : $default;
 }
+// The autoloaded options, read in one query at the start of the request.
+function wp_load_alloptions( $force = false ) {
+	return $GLOBALS['alloptions'] ?? $GLOBALS['opts'];
+}
 function add_option( $name, $value = '', $deprecated = '', $autoload = null ) {
 	if ( array_key_exists( $name, $GLOBALS['opts'] ) ) {
 		return false;
@@ -233,6 +237,9 @@ if ( function_exists( $fn( 'rewrite_objects' ) ) ) {
 
 	chk_flush( 'multisite: not twice within a day', false, $flushed( $site( $without + [ $opt => '0', $attempt => time() - 86000 ] ) ) );
 	chk_flush( 'multisite: again after a day', true, $flushed( $site( $without + [ $opt => '0', $attempt => time() - 86401 ] ) ) );
+	$GLOBALS['alloptions'] = $without + [ $opt => '0' ];
+	chk_flush( 'multisite: an attempt a parallel request stored meanwhile does not count', true, $flushed( $site( $without + [ $opt => '0', $attempt => time() ] ) ) );
+	unset( $GLOBALS['alloptions'] );
 	chk_flush( 'multisite: a time in the future does not block', true, $flushed( $site( $without + [ $opt => '0', $attempt => time() + 999 ] ) ) );
 
 	$GLOBALS['opts'] = [];
