@@ -128,7 +128,9 @@ function jpkcom_acf_jobs_redirect_url_field(): void {
     $value = get_option( 'jpkcom_acf_job_archive_redirect_url', '' );
     ?>
     <input
-        type="url"
+        type="text"
+        inputmode="url"
+        pattern="(https?://|/).+"
         id="jpkcom_acf_job_archive_redirect_url"
         name="jpkcom_acf_job_archive_redirect_url"
         value="<?php echo esc_attr( $value ); ?>"
