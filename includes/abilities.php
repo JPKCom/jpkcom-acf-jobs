@@ -1807,11 +1807,11 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_ability_definitions' ) ) 
                 ],
                 'url'                  => [
                     'type'        => 'string',
-                    'description' => __( 'Effective destination of the job: the editor-supplied application URL when one is set, otherwise the permalink. ', 'jpkcom-acf-jobs' ) . $untrusted_note,
+                    'description' => __( 'Effective destination of the job: the editor-supplied application URL when the page redirects to one, otherwise the permalink. ', 'jpkcom-acf-jobs' ) . $untrusted_note,
                 ],
                 'redirects_externally' => [
                     'type'        => 'boolean',
-                    'description' => __( 'True when an application URL is set. The job page then answers every visitor with a 307 redirect to that target instead of rendering, so no detail data was ever published for it.', 'jpkcom-acf-jobs' ),
+                    'description' => __( 'True when an application URL is set and the job has not expired. The job page then answers every visitor with a 307 redirect to that target instead of rendering, so no detail data was ever published for it. False for a mail address or phone number, which the page shows as a link: see "contact" in the application data of jpkcom-acf-jobs/get-job.', 'jpkcom-acf-jobs' ),
                 ],
                 'date'                 => [
                     'type'        => 'string',
@@ -2144,7 +2144,7 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_ability_definitions' ) ) 
                         ],
                         'detail_omitted_reason' => [
                             'type'        => 'string',
-                            'description' => __( 'Why no detail block is present. "redirects_externally" when an application URL sends every visitor away before the page renders, "expired" when the page redirects to the job archive, and "no_public_detail_page" when the page does not render for a visitor for any other reason. In all three states the address, the salary and the application data of this job were never published to anybody, so they are withheld here too.', 'jpkcom-acf-jobs' ),
+                            'description' => __( 'Why no detail block is present. "redirects_externally" when an application URL sends every visitor away before the page renders, "expired" when the page redirects to the job archive, which comes first when both apply, and "no_public_detail_page" when the page does not render for a visitor for any other reason. In these three states the address, the salary and the application data of this job are not published to anybody, so they are withheld here too. "unreadable" when the page does exist but a stored value could not be read: the site has corrupt data for this job, and its error log says more.', 'jpkcom-acf-jobs' ),
                         ],
                         'language'              => $language_schema,
                         'detail'                => [
@@ -2248,6 +2248,20 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_ability_definitions' ) ) 
                                                 'url'   => [
                                                     'type'        => 'string',
                                                     'description' => __( 'Link target.', 'jpkcom-acf-jobs' ),
+                                                ],
+                                            ],
+                                        ],
+                                        'contact'     => [
+                                            'type'        => [ 'object', 'null' ],
+                                            'description' => __( 'Mail address or phone number entered as the address of the job, as the page shows it. Null when there is none. ', 'jpkcom-acf-jobs' ) . $untrusted_note,
+                                            'properties'  => [
+                                                'title' => [
+                                                    'type'        => 'string',
+                                                    'description' => __( 'Link text.', 'jpkcom-acf-jobs' ),
+                                                ],
+                                                'url'   => [
+                                                    'type'        => 'string',
+                                                    'description' => __( 'Link target, for example mailto:jobs@example.com.', 'jpkcom-acf-jobs' ),
                                                 ],
                                             ],
                                         ],
@@ -2408,7 +2422,7 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_ability_list_filters_inner' )
             $attributes[] = [
                 'term_id' => (int) $term->term_id,
                 'slug'    => (string) $term->slug,
-                'name'    => (string) $term->name,
+                'name'    => jpkcom_acf_jobs_data_text( text: $term->name ),
             ];
 
         }
@@ -2492,7 +2506,7 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_ability_list_filters_inner' )
             $locations[] = [
                 'id'    => $id,
                 'name'  => (string) $related['title'],
-                'place' => is_scalar( value: $place ) ? (string) $place : '',
+                'place' => jpkcom_acf_jobs_data_text( text: $place ),
             ];
 
         }
@@ -2929,11 +2943,14 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_ability_query_jobs_inner' ) )
         // get_post_type() rather than a bare existence check: an ID belonging to a
         // page or to a job would otherwise be built into a clause on job_company
         // and match nothing, which reads as "no such jobs" instead of "wrong ID".
+        // An unpublished or protected record counts as unknown too: list-filters and
+        // the records leave it out, so an echo here would be the only place that says
+        // it exists and which jobs use it.
         foreach ( [ 'company' => 'job_company', 'location' => 'job_location' ] as $axis => $related_type ) {
 
             foreach ( $requested[ $axis ] as $id ) {
 
-                if ( get_post_type( $id ) === $related_type ) {
+                if ( get_post_type( $id ) === $related_type && jpkcom_acf_jobs_normalise_related( [ $id ] ) !== [] ) {
 
                     $known[ $axis ][] = $id;
 
@@ -3541,26 +3558,17 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_detail_page_renders' ) ) {
      * Three states answer false, and each of them is a redirect in
      * includes/redirects.php:
      *
-     * 1. job_url is set — :32-86 sends every caller without manage_options to that
-     *    target with a 307 before single-job.php runs.
-     * 2. The job has expired — :132-173 sends every caller without edit_post to the
-     *    job archive with a 307.
+     * 1. The job has expired — every caller without edit_post is sent to the job
+     *    archive with a 307.
+     * 2. job_url is set to a web address — every caller without manage_options is
+     *    sent to that target with a 307 before single-job.php runs. A mail address or
+     *    phone number does not redirect, the page shows it.
      * 3. The post carries a password — no public page in any meaningful sense, and
      *    the reader's own gate refuses such a job outright.
      *
-     * The job_url test mirrors redirects.php literally: ! empty() on the RAW value,
-     * NOT the trimmed value the reader compares. A url of "   " is not empty, so
-     * the site really does redirect to it, while a reader that trims first
-     * concludes the job does not redirect at all and returns everything. That
-     * difference is the whole reason this predicate exists as a second, independent
-     * decision rather than as a comment on the reader.
-     *
-     * The expiry test deliberately does NOT mirror redirects.php literally.
-     * redirects.php compares the stored value against a Y-m-d today as strings, and
-     * ACF hands out Ymd whenever the field's key reference row is missing — the
-     * state includes/wpml-acf-field-keys-fix.php exists to repair — so '20251130'
-     * < '2026-01-15' holds only by accident of the same leading digits. The shared
-     * normaliser is used instead, which is also what the visibility rule compares.
+     * The job_url test is the function redirects.php uses. The expiry test is stricter
+     * than the one there: a value the shared normaliser cannot read withholds, see
+     * below.
      *
      * Nothing here throws for any input, and a false is always the safe answer: the
      * caller may only ever narrow what it emits on the strength of it.
@@ -3598,7 +3606,7 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_detail_page_renders' ) ) {
 
         $job_url = get_field( 'job_url', $post_id, true );
 
-        if ( is_array( value: $job_url ) && ! empty( $job_url['url'] ) ) {
+        if ( jpkcom_acf_jobs_redirect_target( job_url: $job_url ) !== null ) {
 
             return false;
 
@@ -3621,7 +3629,7 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_detail_page_renders' ) ) {
         // and only the first of those means the page renders. ACF stores Ymd and
         // hands out Y-m-d, but a stored '2025-11-30 00:00:00', ' 2025-11-30 ',
         // '2025/11/30' or a d.m.Y value from an overridden field group are all
-        // values redirects.php:161 compares as raw strings, finds expired and 307s
+        // values redirects.php compares as raw strings, finds expired and 307s
         // every non-editor away from — while the normaliser refuses all four. That
         // gap is exactly where the postal address, the salary and the application
         // data of an expired job would have been published.

@@ -92,6 +92,16 @@ function add_action( string $hook_name, mixed $callback, int $priority = 10, int
 	return true;
 }
 
+// Registered hooks are not run here; includes/job-state.php adds its own at file scope.
+function add_filter( string $hook_name, mixed $callback, int $priority = 10, int $accepted_args = 1 ): bool {
+	return true;
+}
+
+// Core drops every address whose scheme is not on its list; the ones tests use.
+function esc_url_raw( string $url ): string {
+	return preg_match( '~^(https?|mailto|tel|sms):~i', $url ) ? str_replace( ' ', '%20', $url ) : '';
+}
+
 function sanitize_text_field( string $str ): string {
 	return trim( strip_tags( $str ) );
 }

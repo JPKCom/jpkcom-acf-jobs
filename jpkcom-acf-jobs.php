@@ -166,6 +166,16 @@ require_once JPKCOM_ACFJOBS_PLUGIN_PATH . 'includes/unpublished-relations.php';
 
 
 /**
+ * Load the shared answers about a job: its address, its expiry, its texts as data
+ *
+ * Not overridable: files that a theme can replace one by one rely on it.
+ *
+ * @since 1.6.0
+ */
+require_once JPKCOM_ACFJOBS_PLUGIN_PATH . 'includes/job-state.php';
+
+
+/**
  * Load the notice about an outdated ACF Pro
  *
  * @since 1.6.0

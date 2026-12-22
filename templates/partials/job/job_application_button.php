@@ -1,11 +1,16 @@
 <?php
 /**
  * Template Partial: job_application_button
+ *
+ * The application button, and the mail address or phone number set as the address
+ * of the job (job_url): visitors cannot be redirected to it, so it is a link here.
  */
 
 // Exit if accessed directly
 defined( constant_name: 'ABSPATH' ) || exit;
 ?>
+
+<?php $button_url = $button_title = ''; ?>
 
 <?php if ( get_field( 'job_application_show_button' ) ) { ?>
     <?php if ( get_field( 'job_application_button' ) ) { ?>
@@ -40,3 +45,16 @@ defined( constant_name: 'ABSPATH' ) || exit;
 
     <?php } ?>
 <?php } ?>
+
+<?php
+    $job_contact_link = jpkcom_acf_jobs_contact_link( job_url: get_field( 'job_url' ) );
+
+    // Once is enough when the button above already leads there.
+    if ( $job_contact_link && ( empty( $button_url ) || empty( $button_title ) || $button_url !== $job_contact_link['url'] ) ) {
+
+        echo '<div class="d-grid gap-2 mt-2">';
+        echo '<a href="' . esc_url( $job_contact_link['url'] ) . '" class="btn btn-primary btn-lg">' . esc_html( $job_contact_link['title'] ) . '</a>';
+        echo '</div>';
+
+    }
+?>

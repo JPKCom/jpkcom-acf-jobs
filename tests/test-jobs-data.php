@@ -17,6 +17,7 @@ declare(strict_types=1);
 
 require_once __DIR__ . '/lib.php';
 
+require_once $root . '/includes/job-state.php';
 require_once $root . '/includes/jobs-data.php';
 
 echo "\nLoad\n";

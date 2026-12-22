@@ -26,6 +26,7 @@ define( 'JPKCOM_ACFJOBS_ABILITIES', true );
 // so a cap of 1 truncates the first and not the second.
 define( 'JPKCOM_ACFJOBS_ABILITY_VOCABULARY_LIMIT', 1 );
 
+require_once $root . '/includes/job-state.php';
 require_once $root . '/includes/jobs-data.php';
 require_once $root . '/includes/abilities.php';
 
@@ -865,6 +866,17 @@ $GLOBALS['jpkcom_test_queries'] = [];
 // 182 is a job_company, 183 is a job_location, 999 exists at all. Only the first
 // belongs in this axis, and only a check on the post TYPE can tell 183 apart
 // from it — an existence check passes 183 just as happily.
+// 500 is a draft company and 501 a published one with a password.
+$hidden = jpkcom_acf_jobs_ability_query_jobs( [ 'company' => [ 182, 500, 501 ] ] );
+
+chk(
+	'an unpublished or protected company is unknown, like an ID that names nothing',
+	is_array( $hidden ) && [ 182 ] === ( $hidden['filters']['company'] ?? null )
+	&& [ 500, 501 ] === ( ( (array) ( $hidden['unknown'] ?? [] ) )['company'] ?? null ),
+	'Echoing it as a known filter tells every logged-in user that the ID is a company, and which '
+	. 'jobs use it. list-filters does not offer it either.'
+);
+
 $mixed = jpkcom_acf_jobs_ability_query_jobs( [ 'company' => [ 182, 183, 999 ] ] );
 
 // is_array() first, and not only for tidiness: this call returns a WP_Error the
@@ -2376,7 +2388,7 @@ if ( function_exists( 'jpkcom_acf_jobs_detail_page_renders' ) ) {
 	chk(
 		'a job carrying a job_url has none',
 		false === jpkcom_acf_jobs_detail_page_renders( 184 ),
-		'includes/redirects.php:32-86 307s every caller without manage_options to that target '
+		'includes/redirects.php 307s every caller without manage_options to that target '
 		. 'before single-job.php runs, so the address, the salary and the application data of '
 		. 'such a job were never published to anyone.'
 	);
@@ -2386,9 +2398,8 @@ if ( function_exists( 'jpkcom_acf_jobs_detail_page_renders' ) ) {
 	chk(
 		'a whitespace-only job_url redirects just as effectively',
 		false === jpkcom_acf_jobs_detail_page_renders( 184 ),
-		'redirects.php tests ! empty() on the RAW value, and "\t \n" is not empty: the visitor '
-		. 'is sent away and no page renders. Trimming first — which is what the reader does for '
-		. 'its own url field — answers the opposite for the same job.'
+		'The value is not empty, so redirects.php sends the visitor to the home page and no page '
+		. 'renders. Trimming first answers the opposite for the same job.'
 	);
 
 	unset( $GLOBALS['jpkcom_test_fields'][184]['job_url'] );
@@ -2398,7 +2409,7 @@ if ( function_exists( 'jpkcom_acf_jobs_detail_page_renders' ) ) {
 	chk(
 		'an expired job has none',
 		false === jpkcom_acf_jobs_detail_page_renders( 184 ),
-		'includes/redirects.php:132-173 307s every caller without edit_post to the archive.'
+		'includes/redirects.php 307s every caller without edit_post to the archive.'
 	);
 
 	// current_time() is stubbed to 2026-01-15, and the site lists a job through its
@@ -2419,9 +2430,8 @@ if ( function_exists( 'jpkcom_acf_jobs_detail_page_renders' ) ) {
 	chk(
 		'an expiry stored as Ymd is read as a date, not compared as a string',
 		false === jpkcom_acf_jobs_detail_page_renders( 184 ),
-		'redirects.php compares the raw value against a Y-m-d today, so "20251130" < "2026-01-15" '
-		. 'holds only by accident of both starting with the same two digits. This goes through '
-		. 'jpkcom_acf_jobs_normalise_date() instead.'
+		'Compared as strings, "20251130" < "2026-01-15" holds only by accident of both starting '
+		. 'with the same two digits.'
 	);
 
 	unset( $GLOBALS['jpkcom_test_fields'][184]['job_expiry_date'] );
@@ -2435,7 +2445,7 @@ if ( function_exists( 'jpkcom_acf_jobs_detail_page_renders' ) ) {
 	chk(
 		'a job_url stored as a bare string still renders',
 		true === jpkcom_acf_jobs_detail_page_renders( 184 ),
-		'redirects.php:62 requires is_array() before it redirects, so for this shape the site '
+		'redirects.php redirects only for ACF\'s link array, so for this shape the site '
 		. 'serves the page like any other and its address and salary really are published. '
 		. 'Withholding here would be over-withholding, not caution.'
 	);
@@ -2443,12 +2453,23 @@ if ( function_exists( 'jpkcom_acf_jobs_detail_page_renders' ) ) {
 	$GLOBALS['jpkcom_test_fields'][184]['job_url'] = [ 'url' => [ 'nested' ] ];
 
 	chk(
-		'a job_url whose target is not a string withholds',
-		false === jpkcom_acf_jobs_detail_page_renders( 184 ),
-		'! empty() is true for it, so redirects.php enters its redirect branch and hands an array '
-		. 'to strpos() under strict_types — a TypeError, so that page answers 500 rather than '
-		. 'rendering. No visitor ever saw this data either.'
+		'a job_url whose target is not a string still renders',
+		true === jpkcom_acf_jobs_detail_page_renders( 184 ),
+		'Until 1.5.12 redirects.php handed the array to strpos() and that page answered 500. It '
+		. 'redirects only to a string now, so the page is shown.'
 	);
+
+	foreach ( [ 'mailto:jobs@example.test', 'tel:+4971112345' ] as $contact ) {
+
+		$GLOBALS['jpkcom_test_fields'][184]['job_url'] = [ 'url' => $contact ];
+
+		chk(
+			"a job_url of {$contact} still renders",
+			true === jpkcom_acf_jobs_detail_page_renders( 184 ),
+			'No visitor can be redirected to it: the page is shown, with the address as a link.'
+		);
+
+	}
 
 	unset( $GLOBALS['jpkcom_test_fields'][184]['job_url'] );
 
@@ -2936,6 +2957,9 @@ echo "\nurl is the destination a visitor is actually sent to\n";
 
 $destinations = [
 	'an absolute url'      => [ 'https://ats.example.test/apply/1', 'https://ats.example.test/apply/1', true ],
+	'an address saved without unfiltered_html' => [ 'https://ats.example.test/?a=1&amp;b=2', 'https://ats.example.test/?a=1&b=2', true ],
+	'a protocol-relative url' => [ '//ats.example.test/apply/1', 'https://ats.example.test/apply/1', true ],
+	'a mail address'       => [ 'mailto:jobs@example.test', 'https://example.test/job/184/', false ],
 	// redirects.php runs a value carrying neither the site URL nor a scheme
 	// through home_url() before dispatching it.
 	'a site-relative url'  => [ '/bewerben', 'https://example.test/bewerben', true ],
@@ -3040,14 +3064,39 @@ $GLOBALS['jpkcom_test_fields'][184] = [ 'job_url' => [ 'url' => [ 'nested' ] ] ]
 $unusable = jpkcom_acf_jobs_ability_get_job( [ 'id' => 184 ] );
 
 chk(
-	'an unresolvable redirect target is reported as empty, not as the permalink',
-	is_array( $unusable ) && '' === ( $unusable['url'] ?? null )
-	&& true === ( $unusable['redirects_externally'] ?? null )
-	&& ! array_key_exists( 'detail', $unusable ),
-	'! empty() is true for this value, so redirects.php enters its redirect branch and hands an '
-	. 'array to strpos() under strict_types: that page answers 500 and serves nothing. An empty '
-	. 'url says "it goes somewhere I cannot name"; the permalink would say "go here", which is the '
-	. 'one place it demonstrably does not go.'
+	'a target that is no string is no redirect: the permalink and the detail block',
+	is_array( $unusable ) && $permalink === ( $unusable['url'] ?? null )
+	&& false === ( $unusable['redirects_externally'] ?? null )
+	&& array_key_exists( 'detail', $unusable ),
+	'redirects.php shows the page for such a value. Until 1.5.12 that page answered 500.'
+);
+
+// A mail address or a phone number: nobody can be redirected to it, the page shows it.
+$GLOBALS['jpkcom_test_fields'][184] = [ 'job_url' => [ 'url' => 'mailto:jobs@example.test', 'title' => 'Mail &amp; more' ] ];
+
+$mail = jpkcom_acf_jobs_ability_get_job( [ 'id' => 184 ] );
+
+chk(
+	'a mail address is reported as contact, beside the permalink',
+	is_array( $mail ) && $permalink === ( $mail['url'] ?? null )
+	&& false === ( $mail['redirects_externally'] ?? null )
+	&& [ 'title' => 'Mail & more', 'url' => 'mailto:jobs@example.test' ] === ( $mail['detail']['application']['contact'] ?? null )
+	&& [] === schema_type_violations( $mail, $defs['jpkcom-acf-jobs/get-job']['output_schema'], 'get-job' ),
+	var_export( $mail, true )
+);
+
+// The expiry comes first, on the website as here.
+$GLOBALS['jpkcom_test_fields'][184] = [ 'job_expiry_date' => '2025-11-30', 'job_url' => [ 'url' => 'https://ats.example.test/apply/1' ] ];
+
+$over = jpkcom_acf_jobs_ability_get_job( [ 'id' => 184 ] );
+
+chk(
+	'an expired job with an address of its own does not name that address',
+	is_array( $over ) && $permalink === ( $over['url'] ?? null )
+	&& false === ( $over['redirects_externally'] ?? null )
+	&& 'expired' === ( $over['detail_omitted_reason'] ?? null )
+	&& ! array_key_exists( 'detail', $over ),
+	'redirects.php sends its visitors to the archive, not to the external application page.'
 );
 
 // A job whose external URL resolves to its own address. redirects_externally is
@@ -3494,6 +3543,7 @@ function the_verdict_query_calls_the_builder(): void {
 
 	require_once '{$tests}/lib.php';
 	define( 'JPKCOM_ACFJOBS_ABILITIES', true );
+	require_once '{$root}/includes/job-state.php';
 	require_once '{$root}/includes/jobs-data.php';
 	require_once '{$root}/includes/abilities.php';
 

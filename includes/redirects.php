@@ -3,9 +3,9 @@
  * Redirect and access control functions
  *
  * Handles four types of redirects:
- * 1. Job URL redirects (external job application URLs)
- * 2. Location/Company access control (non-editors can't view directly)
- * 3. Expired job redirects (redirect to archive if job expired)
+ * 1. Expired job redirects (redirect to archive if job expired), before all others
+ * 2. Job URL redirects (external job application URLs)
+ * 3. Location/Company access control (non-editors can't view directly)
  * 4. Job archive redirects (redirect archive to custom URL if disabled)
  *
  * @package   JPKCom_ACF_Jobs
@@ -23,6 +23,7 @@ if ( ! defined( constant_name: 'ABSPATH' ) ) {
  * Redirect job posts to external URL if configured
  *
  * Checks for job_url ACF field and redirects to external application URL.
+ * An expired job never gets here, except for its editors.
  * Skips redirect for administrators and when WP_DEBUG is enabled.
  * Uses 307 (Temporary Redirect) to preserve the request method.
  *
@@ -37,7 +38,7 @@ add_action( 'template_redirect', function(): void {
 
     }
 
-    if ( is_singular( 'job' ) ) {
+    if ( is_singular( 'job' ) && function_exists( function: 'get_field' ) ) {
 
         global $post;
 
@@ -57,29 +58,18 @@ add_action( 'template_redirect', function(): void {
 
         }
 
-        $job_url = get_field( 'job_url', $post->ID );
+        // Null also for a mail address or phone number: the page shows it as a link.
+        $redirect_url = jpkcom_acf_jobs_redirect_target( job_url: get_field( 'job_url', $post->ID ) );
 
-        if ( is_array( value: $job_url ) && ! empty( $job_url['url'] ) ) {
+        if ( $redirect_url === null || ( defined( constant_name: 'WP_DEBUG' ) && WP_DEBUG ) ) {
 
-            $redirect_url = $job_url['url'];
-
-            if ( strpos( haystack: $redirect_url, needle: home_url() ) === false && strpos( haystack: $redirect_url, needle: '://' ) === false ) {
-
-                $redirect_url = home_url( $redirect_url );
-
-            }
-
-            if ( defined( constant_name: 'WP_DEBUG' ) && WP_DEBUG ) {
-
-                return;
-
-            }
-
-            wp_redirect( $redirect_url, 307 );
-
-            exit;
+            return;
 
         }
+
+        wp_redirect( $redirect_url, 307 );
+
+        exit;
 
     }
 
@@ -125,13 +115,14 @@ add_action( 'template_redirect', function(): void {
  *
  * Checks job_expiry_date ACF field and redirects to job archive if expired.
  * Editors can still view expired jobs. Uses 307 (Temporary Redirect) status.
+ * Priority 9: the job is over, so nobody is sent to its external address any more.
  *
  * @since 1.0.0
  * @return void
  */
 add_action( 'template_redirect', function(): void {
 
-    if ( is_singular( 'job' ) ) {
+    if ( is_singular( 'job' ) && function_exists( function: 'get_field' ) ) {
 
         global $post;
 
@@ -147,20 +138,7 @@ add_action( 'template_redirect', function(): void {
 
         }
 
-        $expiry_date = get_field( 'job_expiry_date', $post->ID );
-
-        if ( empty( $expiry_date ) ) {
-
-            return;
-
-        }
-
-        // Site timezone, not UTC: date() returns the UTC date because WordPress
-        // sets the PHP timezone to UTC, which delays expiry by the offset.
-        $today = current_time( 'Y-m-d' );
-        $is_expired = ( $expiry_date < $today );
-
-        if ( $is_expired ) {
+        if ( jpkcom_acf_jobs_date_is_past( date: get_field( 'job_expiry_date', $post->ID ) ) ) {
 
             wp_safe_redirect( get_post_type_archive_link( 'job' ), 307 );
 
@@ -170,7 +148,7 @@ add_action( 'template_redirect', function(): void {
 
     }
 
-});
+}, 9 );
 
 
 /**
@@ -195,11 +173,9 @@ add_action( 'template_redirect', function(): void {
         return;
     }
 
-    // Get custom redirect URL or use homepage
-    $redirect_url = get_option( 'jpkcom_acf_job_archive_redirect_url', '' );
-    if ( empty( $redirect_url ) ) {
-        $redirect_url = home_url( '/' );
-    }
+    // Get custom redirect URL (a path like /careers/ too) or use homepage
+    $redirect_url = jpkcom_acf_jobs_redirect_target( job_url: [ 'url' => get_option( 'jpkcom_acf_job_archive_redirect_url', '' ) ] )
+        ?? home_url( '/' );
 
     // Validate URL before redirecting
     $redirect_url = esc_url_raw( $redirect_url );

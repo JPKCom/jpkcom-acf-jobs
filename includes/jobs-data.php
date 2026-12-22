@@ -93,45 +93,13 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_build_job_query_args' ) ) {
 
         }
 
-        // DO NOT SIMPLIFY THIS BLOCK. Two plausible cleanups each shrink the result
-        // set with no error and no log line:
-        //
-        // 1. The NOT EXISTS clause looks redundant next to the empty-string clause.
-        //    It is not: WP_Meta_Query rewrites every INNER JOIN to LEFT JOIN as soon
-        //    as one NOT EXISTS clause is present. Remove it and every job that has no
-        //    job_expiry_date row at all disappears from the list.
-        // 2. The comparison looks like it could move to PHP. It cannot: ACF stores
-        //    dates as Ymd, and the SQL side compares the raw column through
-        //    type => 'DATE'. Measured on WP 7.0.2, CAST('20251130' AS DATE) yields
-        //    '2025-11-30', so this comparison is correct as written; a PHP string
-        //    comparison against the raw value would not be.
         $meta_query = [
             'relation' => 'AND',
             [
                 'key'     => 'job_featured',
                 'compare' => 'EXISTS',
             ],
-            [
-                'relation' => 'OR',
-                [
-                    'key'     => 'job_expiry_date',
-                    // Site timezone, not UTC: WordPress sets the PHP timezone to UTC
-                    // (wp-settings.php), so date() would keep an expired job listing
-                    // visible for the length of the UTC offset after local midnight.
-                    'value'   => current_time( 'Y-m-d' ),
-                    'compare' => '>=',
-                    'type'    => 'DATE',
-                ],
-                [
-                    'key'     => 'job_expiry_date',
-                    'compare' => 'NOT EXISTS',
-                ],
-                [
-                    'key'     => 'job_expiry_date',
-                    'value'   => '',
-                    'compare' => '=',
-                ],
-            ],
+            jpkcom_acf_jobs_not_expired_clause(),
         ];
 
         // job_type: checkbox values stored as a serialized array, matched with quotes.
@@ -386,9 +354,7 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_plain_text' ) ) {
 
         }
 
-        $value = preg_replace( '#<br\s*/?>#i', "\n", $value );
-
-        return wp_strip_all_tags( (string) $value );
+        return jpkcom_acf_jobs_data_text( text: preg_replace( '#<br\s*/?>#i', "\n", $value ) );
 
     }
 
@@ -469,7 +435,7 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_normalise_related' ) ) {
 
             $out[] = [
                 'id'    => (int) $post->ID,
-                'title' => (string) get_the_title( $post ),
+                'title' => jpkcom_acf_jobs_data_text( text: get_the_title( $post ) ),
             ];
 
         }
@@ -590,50 +556,15 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_job_data' ) ) {
         // job description is enough to trigger it.
         $today = current_time( 'Y-m-d' );
 
-        // Read formatted, so this mirrors includes/redirects.php, which decides
-        // its 307 from exactly this shape. ACF returns '' or false for an unset
-        // link field, never null, so ?? does not catch it.
-        $job_url = get_field( 'job_url', $post_id, true );
+        // The same two decisions as includes/redirects.php, in the same order and with
+        // the same functions: an expired job goes to the archive, whatever its
+        // address, and only then does job_url count. Null means the page is shown,
+        // which is also the case for a mail address or phone number.
+        $job_url         = get_field( 'job_url', $post_id, true );
+        $expiry_raw      = get_field( 'job_expiry_date', $post_id, true );
+        $redirect_target = jpkcom_acf_jobs_date_is_past( date: $expiry_raw ) ? null : jpkcom_acf_jobs_redirect_target( job_url: $job_url );
 
-        // ! empty(), byte for byte the test redirects.php:62 applies, and NOT a
-        // trim(): "   " is not empty, so the site really does 307 a visitor to it,
-        // while a trimmed view of the same value concludes the job does not
-        // redirect at all and publishes a permalink that answers 307. "0" is the
-        // mirror image — empty() is true for it, so the page renders normally and
-        // this job does not redirect anywhere.
-        $external_url = '';
-        $redirects    = false;
-
-        if ( is_array( value: $job_url ) && ! empty( $job_url['url'] ) ) {
-
-            $redirects = true;
-
-            // Only a string can be resolved to a destination. Anything else that
-            // passes ! empty() — a nested array, a number, an object — makes
-            // redirects.php hand a non-string to strpos() under strict_types, so
-            // that page answers 500 and serves neither its own content nor a
-            // redirect. The value below therefore stays empty, and the record says
-            // "it goes somewhere I cannot name" rather than naming the one address
-            // it demonstrably does not go to.
-            if ( is_string( value: $job_url['url'] ) ) {
-
-                $external_url = $job_url['url'];
-
-                // redirects.php:66-70 resolves a target carrying neither the site
-                // URL nor a scheme through home_url() before dispatching it. A
-                // relative value is therefore not the destination, it is a fragment
-                // of one, and an agent handed "/bewerben" cannot follow it.
-                if ( strpos( haystack: $external_url, needle: home_url() ) === false && strpos( haystack: $external_url, needle: '://' ) === false ) {
-
-                    $external_url = home_url( $external_url );
-
-                }
-
-            }
-
-        }
-
-        $expiry_date = jpkcom_acf_jobs_normalise_date( get_field( 'job_expiry_date', $post_id, true ) );
+        $expiry_date = jpkcom_acf_jobs_normalise_date( $expiry_raw );
         $is_expired  = $expiry_date !== null && $expiry_date < $today;
 
         $companies = [];
@@ -657,7 +588,7 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_job_data' ) ) {
             $locations[] = [
                 'id'    => $location_id,
                 'name'  => (string) $related['title'],
-                'place' => is_scalar( value: $place ) ? (string) $place : '',
+                'place' => jpkcom_acf_jobs_data_text( text: $place ),
             ];
 
         }
@@ -687,7 +618,7 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_job_data' ) ) {
 
             $attributes[] = [
                 'slug' => (string) $term->slug,
-                'name' => (string) $term->name,
+                'name' => jpkcom_acf_jobs_data_text( text: $term->name ),
             ];
 
         }
@@ -696,13 +627,13 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_job_data' ) ) {
 
         $record = [
             'id'                   => (int) $post->ID,
-            'title'                => (string) get_the_title( $post ),
+            'title'                => jpkcom_acf_jobs_data_text( text: get_the_title( $post ) ),
             // Both halves of one decision, so they cannot contradict each other for
             // any stored value of any type. The permalink is the answer only when
             // the job does not redirect: handing it out as a fallback while
             // reporting a redirect sends an agent to the page that 307s away.
-            'url'                  => $redirects ? $external_url : $permalink,
-            'redirects_externally' => $redirects,
+            'url'                  => $redirect_target ?? $permalink,
+            'redirects_externally' => $redirect_target !== null,
             'date'                 => (string) get_the_date( 'Y-m-d', $post ),
             'is_featured'          => (bool) get_field( 'job_featured', $post_id, true ),
             'is_closed'            => (bool) get_field( 'job_closed', $post_id, true ),
@@ -758,7 +689,7 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_job_data' ) ) {
         // and the third, a post password, was already refused by the gate above.
         // Emitting the detail block in those states would publish data the site
         // has deliberately never shown.
-        if ( $redirects ) {
+        if ( $redirect_target !== null ) {
 
             $record['detail_omitted_reason'] = 'redirects_externally';
 
@@ -779,18 +710,11 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_job_data' ) ) {
         foreach ( $companies as $company ) {
 
             $company_url = get_field( 'job_company_url', $company['id'], true );
-            $website     = '';
-
-            if ( is_array( value: $company_url ) && isset( $company_url['url'] ) && is_string( value: $company_url['url'] ) ) {
-
-                $website = $company_url['url'];
-
-            }
 
             $detail_companies[] = [
                 'id'       => $company['id'],
                 'name'     => $company['name'],
-                'url'      => $website,
+                'url'      => jpkcom_acf_jobs_link_url( link: $company_url ),
                 'logo_url' => jpkcom_acf_jobs_attachment_url( get_field( 'job_company_logo', $company['id'], false ) ),
             ];
 
@@ -810,7 +734,7 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_job_data' ) ) {
 
                 $value = get_field( $field_name, $location['id'], false );
 
-                $address[ $key ] = is_scalar( value: $value ) ? (string) $value : '';
+                $address[ $key ] = jpkcom_acf_jobs_data_text( text: $value );
 
             }
 
@@ -847,7 +771,7 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_job_data' ) ) {
             $detail_attributes[] = [
                 'term_id'     => (int) $term->term_id,
                 'slug'        => (string) $term->slug,
-                'name'        => (string) $term->name,
+                'name'        => jpkcom_acf_jobs_data_text( text: $term->name ),
                 'description' => jpkcom_acf_jobs_plain_text( $term->description ),
             ];
 
@@ -859,13 +783,15 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_job_data' ) ) {
         // mailbox. job_application_shortcode is never emitted at all — it names
         // internal form IDs and has no meaning outside this site.
         //
-        // Both keys are always present, and the gate empties the value rather
+        // All keys are always present, and the gate empties the value rather
         // than removing the key: an application block with every field switched
         // off would otherwise be an empty PHP array, which json_encode() writes
         // as [] while the schema declares an object.
         $application = [
             'description' => '',
             'button'      => null,
+            // Shown on the page, because no visitor can be redirected to it.
+            'contact'     => jpkcom_acf_jobs_contact_link( job_url: $job_url ),
         ];
 
         if ( get_field( 'job_application_show_description', $post_id, true ) ) {
@@ -876,15 +802,14 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_job_data' ) ) {
 
         if ( get_field( 'job_application_show_button', $post_id, true ) ) {
 
-            $button = get_field( 'job_application_button', $post_id, true );
+            $button     = get_field( 'job_application_button', $post_id, true );
+            $button_url = jpkcom_acf_jobs_link_url( link: $button );
 
-            if ( is_array( value: $button ) && isset( $button['url'] ) && is_string( value: $button['url'] ) && $button['url'] !== '' ) {
-
-                $button_title = ( isset( $button['title'] ) && is_scalar( value: $button['title'] ) ) ? (string) $button['title'] : '';
+            if ( $button_url !== '' ) {
 
                 $application['button'] = [
-                    'title' => $button_title,
-                    'url'   => $button['url'],
+                    'title' => jpkcom_acf_jobs_data_text( text: $button['title'] ?? '' ),
+                    'url'   => $button_url,
                 ];
 
             }
