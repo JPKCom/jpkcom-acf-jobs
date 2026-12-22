@@ -13,7 +13,7 @@ defined( constant_name: 'ABSPATH' ) || exit;
 
     if ( $job_attributes ) {
 
-        echo '<h3 class="fs-4">' . __( 'Attributes', 'jpkcom-acf-jobs' ) . '</h3>';
+        echo '<h3 class="fs-4">' . esc_html__( 'Attributes', 'jpkcom-acf-jobs' ) . '</h3>';
 
         echo '<dl>';
 
