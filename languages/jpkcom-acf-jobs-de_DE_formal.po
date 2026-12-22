@@ -820,6 +820,20 @@ msgstr "pro Monat"
 msgid "pro Jahr"
 msgstr "pro Jahr"
 
+#. translators: 1: required version, 2: installed version of ACF Pro.
+#: includes/acf-version-notice.php:62
+#, php-format
+msgid "The JPKCom plugins for ACF need Advanced Custom Fields Pro %1$s or newer. Version %2$s is installed. Please update it."
+msgstr "Die JPKCom-Plugins für ACF benötigen Advanced Custom Fields Pro %1$s oder neuer. Installiert ist Version %2$s. Bitte aktualisieren."
+
+#: includes/acf-version-notice.php:66
+msgid "Older versions let users link their own entries to entries they are not allowed to edit."
+msgstr "In älteren Versionen können Benutzer ihre eigenen Einträge mit Einträgen verknüpfen, die sie nicht bearbeiten dürfen."
+
+#: includes/acf-version-notice.php:72
+msgid "On WordPress 7.2, older versions permanently damage links in text fields when an entry is saved."
+msgstr "Unter WordPress 7.2 beschädigen ältere Versionen beim Speichern eines Eintrags dauerhaft die Links in Textfeldern."
+
 #: includes/admin-pages.php:28 includes/admin-pages.php:29
 msgid "Options"
 msgstr "Optionen"

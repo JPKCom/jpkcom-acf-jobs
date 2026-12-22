@@ -166,6 +166,14 @@ require_once JPKCOM_ACFJOBS_PLUGIN_PATH . 'includes/unpublished-relations.php';
 
 
 /**
+ * Load the notice about an outdated ACF Pro
+ *
+ * @since 1.6.0
+ */
+require_once JPKCOM_ACFJOBS_PLUGIN_PATH . 'includes/acf-version-notice.php';
+
+
+/**
  * Load media functions
  *
  * @since 1.0.0
