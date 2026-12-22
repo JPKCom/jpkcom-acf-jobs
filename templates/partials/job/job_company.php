@@ -46,17 +46,16 @@ defined( constant_name: 'ABSPATH' ) || exit;
 
                 echo $job_company_url_HTML_Before . $job_company_url . $job_company_url_HTML_After;
 
-                if ( is_array( value: $job_company_logo ) && isset( $job_company_logo['ID'] ) ) {
+                $job_company_logo_id = is_array( value: $job_company_logo ) ? ( $job_company_logo['ID'] ?? 0 ) : $job_company_logo;
 
-                    echo wp_get_attachment_image( $job_company_logo['ID'], $size, false, [
+                if ( is_numeric( value: $job_company_logo_id ) && $job_company_logo_id > 0 ) {
+
+                    // The company as alternative text when the image has none: it can be all a link contains.
+                    $job_company_logo_alt = trim( string: (string) get_post_meta( (int) $job_company_logo_id, '_wp_attachment_image_alt', true ) );
+
+                    echo wp_get_attachment_image( (int) $job_company_logo_id, $size, false, [
                         'class' => 'img-fluid rounded shadow-sm',
-                        'alt'   => esc_attr( $job_company_logo['alt'] ?? get_the_title( $company->ID ) ),
-                    ] );
-
-                } elseif ( is_numeric( value: $job_company_logo ) ) {
-
-                    echo wp_get_attachment_image( $job_company_logo, $size, false, [
-                        'class' => 'img-fluid rounded shadow-sm',
+                        'alt'   => $job_company_logo_alt !== '' ? $job_company_logo_alt : jpkcom_acf_jobs_data_text( text: get_the_title( $company->ID ) ),
                     ] );
 
                 }

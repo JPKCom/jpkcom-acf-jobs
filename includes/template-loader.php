@@ -90,6 +90,8 @@ function jpkcom_acf_jobs_locate_template( string $template_name ): string|false 
  *
  * Intercepts WordPress template_include filter and loads custom templates
  * for job, job_company, and job_location post types (single and archive views).
+ * The plugin has no archive template for companies and locations, because they have
+ * no archive; a site that adds one can bring the template in its theme.
  * The embed view (/embed/) stays with WordPress, which has its own template for it.
  *
  * @since 1.0.0
@@ -99,7 +101,8 @@ function jpkcom_acf_jobs_locate_template( string $template_name ): string|false 
  */
 function jpkcom_acf_jobs_template_include( string $template ): string {
 
-    if ( is_embed() ) {
+    // Without ACF the theme's own template is shown: these all read ACF fields.
+    if ( is_embed() || ! function_exists( function: 'get_field' ) ) {
 
         return $template;
 
@@ -147,7 +150,7 @@ function jpkcom_acf_jobs_template_include( string $template ): string {
      * Filter final template path before returning
      *
      * Last-chance filter to modify or override the template. Runs on every page
-     * except embeds.
+     * except embeds, as long as ACF is active.
      *
      * @since 1.0.0
      * @since 1.6.0 Also runs for the plugin's own single and archive templates.
@@ -180,6 +183,13 @@ if ( ! function_exists( function: 'jpkcom_acf_jobs_get_template_part' ) ) {
      * @return void
      */
     function jpkcom_acf_jobs_get_template_part( string $slug, string $name = '' ): void {
+
+        // For a theme that uses the partials in a template of its own.
+        if ( ! function_exists( function: 'get_field' ) ) {
+
+            return;
+
+        }
 
         // A job behind a password: its partials would only print empty labels. In
         // their place the single page shows the password form, also in a theme's

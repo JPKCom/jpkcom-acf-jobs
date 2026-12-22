@@ -29,6 +29,9 @@ if ( ! isset( $posts ) || ! is_array( value: $posts ) ) {
         <h3 class="mb-3"><?php echo esc_html($title); ?></h3>
     <?php endif; ?>
 
+    <?php if ( ! $posts ) : ?>
+        <p class="text-muted mb-0"><?php echo esc_html__( 'No jobs found.', 'jpkcom-acf-jobs' ); ?></p>
+    <?php else : ?>
     <ul class="list-unstyled">
         <?php foreach ( $posts as $post_item)  : setup_postdata( $post_item ); ?>
             <li id="post-<?php echo esc_attr( $post_item->ID ); ?>" class="border-bottom py-3">
@@ -133,4 +136,5 @@ if ( ! isset( $posts ) || ! is_array( value: $posts ) ) {
             </li>
         <?php endforeach; wp_reset_postdata(); ?>
     </ul>
+    <?php endif; ?>
 </div>

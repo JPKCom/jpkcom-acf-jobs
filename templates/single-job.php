@@ -27,7 +27,7 @@ get_header();
                         <div class="d-flex justify-content-start gap-3">
 
                             <?php if ( get_field('job_featured') ) { ?>
-                                <p class="sticky-badge fs-2"><span class="badge text-bg-danger"><i class="fa-solid fa-star"></i></span></p>
+                                <p class="sticky-badge fs-2"><span class="badge text-bg-danger"><i class="fa-solid fa-star" aria-hidden="true"></i><span class="visually-hidden"><?php echo esc_html__( 'Featured', 'jpkcom-acf-jobs' ); ?></span></span></p>
                             <?php } ?>
 
                             <?php the_title('<h1 class="job-title">', '</h1>'); ?>

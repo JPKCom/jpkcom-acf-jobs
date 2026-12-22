@@ -20,7 +20,7 @@ $mode = $argv[1] ?? '';
 
 if ( $mode === '' ) {
 	$failed = 0;
-	foreach ( [ 'live', 'debug' ] as $child ) {
+	foreach ( [ 'live', 'debug', 'noacf' ] as $child ) {
 		echo "\n=== {$child} ===\n";
 		passthru( escapeshellarg( PHP_BINARY ) . ' ' . escapeshellarg( __FILE__ ) . ' ' . $child, $code );
 		$failed += $code === 0 ? 0 : 1;
@@ -59,6 +59,11 @@ function add_action( string $hook, callable $cb, int $priority = 10, int $args =
 function apply_filters( string $hook, mixed $value, mixed ...$more ): mixed {
 	return str_ends_with( $hook, '_final_template' ) && $GLOBALS['final'] !== null ? ( $GLOBALS['final'] )( $value ) : $value;
 }
+if ( $mode !== 'noacf' ) {
+	function get_field( string $name ): mixed {
+		return null;
+	}
+}
 function is_embed(): bool {
 	return $GLOBALS['page']['embed'] ?? false;
 }
@@ -95,6 +100,24 @@ function template( array $page, ?callable $final = null ): string {
 	$GLOBALS['final'] = $final;
 	$file             = jpkcom_acf_jobs_template_include( template: 'theme/index.php' );
 	return str_replace( [ $GLOBALS['root'] . '/', '//' ], [ '', '/' ], $file );
+}
+
+if ( $mode === 'noacf' ) {
+	chk( 'without ACF a single job keeps the theme template', template( [ 'single' => 'job' ] ) === 'theme/index.php', template( [ 'single' => 'job' ] ) );
+	chk( 'the archive too', template( [ 'archive' => 'job' ] ) === 'theme/index.php' );
+
+	ob_start();
+	try {
+		jpkcom_acf_jobs_get_template_part( slug: 'partials/job/job_closed' );
+		$html = trim( (string) ob_get_clean() );
+	} catch ( Throwable $e ) {
+		ob_end_clean();
+		$html = $e->getMessage();
+	}
+	chk( 'and a partial in a theme prints nothing', $html === '', $html );
+
+	printf( "\n  %d passed, %d failed\n", $pass, $fail );
+	exit( $fail > 0 ? 1 : 0 );
 }
 
 $folder = $mode === 'debug' ? 'debug-templates' : 'templates';
