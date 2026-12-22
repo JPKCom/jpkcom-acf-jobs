@@ -18,7 +18,21 @@ $schema_json = jpkcom_acf_jobs_get_schema_job_posting( post_id: get_the_ID() );
 
 if ( ! $schema_json ) {
 
-    echo '<p class="text-danger fw-bold">' . __( 'No schema generated for this job.', 'jpkcom-acf-jobs' ) . '</p>';
+    if ( post_password_required() ) {
+
+        $schema_reason = __( 'No schema generated: the password of this job has not been entered.', 'jpkcom-acf-jobs' );
+
+    } elseif ( get_field( 'job_closed' ) ) {
+
+        $schema_reason = __( 'No schema generated: this job is marked as already filled.', 'jpkcom-acf-jobs' );
+
+    } else {
+
+        $schema_reason = __( 'No schema generated for this job.', 'jpkcom-acf-jobs' );
+
+    }
+
+    echo '<p class="text-danger fw-bold">' . esc_html( $schema_reason ) . '</p>';
 
     return;
 
@@ -31,7 +45,8 @@ $required_fields = [
     'validThrough',
     'employmentType',
     'hiringOrganization',
-    'jobLocation'
+    // A remote job needs the country people may work from, not a place.
+    ( get_field( 'job_work_type' )['value'] ?? '' ) === 'homeoffice' ? 'applicantLocationRequirements' : 'jobLocation',
 ];
 
 $missing_fields = [];

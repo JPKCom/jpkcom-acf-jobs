@@ -27,8 +27,11 @@ if ( ! defined( constant_name: 'ABSPATH' ) ) {
  * - Job location(s) with postal addresses
  * - Work type (on-site, remote/TELECOMMUTE)
  * - Base salary information
- * - Application contact/URL
+ * - Application contact/URL, if the application button is shown
  * - Job benefits from taxonomy terms
+ *
+ * A job that is marked as filled has no JobPosting: search engines want the markup
+ * gone as soon as nobody can apply any more.
  *
  * The schema can be filtered using the 'jpkcom_acf_jobs_schema_job_posting' hook.
  *
@@ -38,6 +41,12 @@ if ( ! defined( constant_name: 'ABSPATH' ) ) {
  * @return string JSON-LD formatted string ready for output in <script> tag, or empty string on failure.
  */
 function jpkcom_acf_jobs_get_schema_job_posting( ?int $post_id = null ): string {
+
+    if ( ! function_exists( function: 'get_field' ) ) {
+
+        return '';
+
+    }
 
     if ( ! $post_id ) {
 
@@ -59,14 +68,21 @@ function jpkcom_acf_jobs_get_schema_job_posting( ?int $post_id = null ): string 
 
     }
 
+    // Filled: partials/debug/schema-job.php names this reason to administrators.
+    if ( get_field( 'job_closed', $post_id ) ) {
+
+        return '';
+
+    }
+
     $schema = [
         '@context'  => 'https://schema.org',
         '@type'     => 'JobPosting',
-        'title'     => get_the_title( $post_id ),
-        'description' => wp_kses_post( get_field( 'job_short_description', $post_id ) ?? get_the_content( null, false, $post_id ) ),
+        'title'     => jpkcom_acf_jobs_data_text( text: get_the_title( $post_id ) ),
+        'description' => jpkcom_acf_jobs_schema_description( post_id: $post_id ),
         'identifier' => [
             '@type'  => 'PropertyValue',
-            'name'   => get_bloginfo( 'name' ),
+            'name'   => jpkcom_acf_jobs_data_text( text: get_bloginfo( 'name' ) ),
             'value'  => (string) $post_id,
         ],
         'datePosted' => get_the_date( 'Y-m-d', $post_id ),
@@ -121,7 +137,7 @@ function jpkcom_acf_jobs_get_schema_job_posting( ?int $post_id = null ): string 
         $company_data = [
             '@type' => 'Organization',
             // The stored title: get_the_title() puts "Protected:" in front of it.
-            'name'  => wp_strip_all_tags( $first_company->post_title ),
+            'name'  => jpkcom_acf_jobs_data_text( text: $first_company->post_title ),
         ];
 
         $logo = get_field( 'job_company_logo', $first_company->ID );
@@ -132,7 +148,7 @@ function jpkcom_acf_jobs_get_schema_job_posting( ?int $post_id = null ): string 
 
             if ( $logo_src && ! empty( $logo_src[0] ) ) {
 
-                $company_data['logo'] = esc_url( $logo_src[0] );
+                $company_data['logo'] = esc_url_raw( $logo_src[0] );
 
             }
 
@@ -164,11 +180,11 @@ function jpkcom_acf_jobs_get_schema_job_posting( ?int $post_id = null ): string 
         foreach ( $locations as $location ) {
 
             $address = array_filter( array: [
-                'streetAddress'   => get_field( 'job_location_street', $location->ID ) ?: '',
-                'postalCode'      => get_field( 'job_location_zip', $location->ID ) ?: '',
-                'addressLocality' => get_field( 'job_location_place', $location->ID ) ?: '',
-                'addressRegion'   => get_field( 'job_location_region', $location->ID ) ?: '',
-                'addressCountry'  => get_field( 'job_location_country', $location->ID ) ?: '',
+                'streetAddress'   => jpkcom_acf_jobs_data_text( text: get_field( 'job_location_street', $location->ID ) ),
+                'postalCode'      => jpkcom_acf_jobs_data_text( text: get_field( 'job_location_zip', $location->ID ) ),
+                'addressLocality' => jpkcom_acf_jobs_data_text( text: get_field( 'job_location_place', $location->ID ) ),
+                'addressRegion'   => jpkcom_acf_jobs_data_text( text: get_field( 'job_location_region', $location->ID ) ),
+                'addressCountry'  => jpkcom_acf_jobs_data_text( text: get_field( 'job_location_country', $location->ID ) ),
             ] );
 
             // The address of a password-protected location is hidden.
@@ -199,35 +215,27 @@ function jpkcom_acf_jobs_get_schema_job_posting( ?int $post_id = null ): string 
 
         if ( $value === 'homeoffice' ) {
 
-            $schema['jobLocationType'] = 'TELECOMMUTE';
+            $countries = [];
 
-            $locations = get_field( 'job_location', $post_id );
+            foreach ( $places ?? [] as $place ) {
 
-            if ( $locations ) {
+                if ( ! empty( $place['address']['addressCountry'] ) ) {
 
-                if ( ! is_array( value: $locations ) ) {
-
-                    $locations = [ $locations ];
-
-                }
-
-                foreach ( $locations as $location ) {
-
-                    $country = get_field( 'job_location_country', $location->ID ) ?: '';
-
-
-                    if ( ! empty( $country ) ) {
-
-                        $name = trim( string: $country );
-
-                        $schema['applicantLocationRequirements'][] = [
-                            '@type' => 'Country',
-                            'name'  => $name,
-                        ];
-
-                    }
+                    $countries[] = [
+                        '@type' => 'Country',
+                        'name'  => $place['address']['addressCountry'],
+                    ];
 
                 }
+
+            }
+
+            // Google wants at least one country for a remote job. Without one the
+            // claim is invalid, and the country must not be guessed.
+            if ( $countries !== [] ) {
+
+                $schema['jobLocationType']               = 'TELECOMMUTE';
+                $schema['applicantLocationRequirements'] = $countries;
 
             }
 
@@ -266,14 +274,17 @@ function jpkcom_acf_jobs_get_schema_job_posting( ?int $post_id = null ): string 
 
     }
 
-    $apply_btn = get_field( 'job_application_button', $post_id );
+    // The stored button survives its switch. No directApply: it promises that people
+    // apply on this page, which a link does not say.
+    $apply_url = get_field( 'job_application_show_button', $post_id )
+        ? esc_url_raw( jpkcom_acf_jobs_link_url( link: get_field( 'job_application_button', $post_id ) ) )
+        : '';
 
-    if ( $apply_btn && is_array( value: $apply_btn ) && ! empty( $apply_btn['url'] ) ) {
+    if ( $apply_url !== '' ) {
 
-        $schema['directApply'] = true;
         $schema['applicationContact'] = [
             '@type' => 'ContactPoint',
-            'url'   => esc_url( $apply_btn['url'] ),
+            'url'   => $apply_url,
         ];
 
     }
@@ -288,7 +299,7 @@ function jpkcom_acf_jobs_get_schema_job_posting( ?int $post_id = null ): string 
             $term = get_term( $term_id );
             if ( $term && ! is_wp_error( $term ) ) {
 
-                $benefits[] = $term->name;
+                $benefits[] = jpkcom_acf_jobs_data_text( text: $term->name );
 
             }
 
@@ -316,4 +327,46 @@ function jpkcom_acf_jobs_get_schema_job_posting( ?int $post_id = null ): string 
         $schema,
         JSON_HEX_TAG | JSON_HEX_AMP | JSON_UNESCAPED_SLASHES | JSON_UNESCAPED_UNICODE | JSON_PRETTY_PRINT
     ) ?: '';
+}
+
+
+/**
+ * The description of a job for the structured data
+ *
+ * The short description and the texts of the content rows, as HTML. The texts are
+ * read unformatted: the formatted value runs shortcodes and embeds, which the page
+ * has already done once. Shortcodes are removed together with what they enclose,
+ * because they may be there to hide it.
+ *
+ * @since 1.6.0
+ *
+ * @param int $post_id Post ID of an unlocked job.
+ * @return string HTML with the tags allowed in posts.
+ */
+function jpkcom_acf_jobs_schema_description( int $post_id ): string {
+
+    $parts = [ (string) get_field( 'job_short_description', $post_id ) ];
+
+    while ( have_rows( 'job_layout_content', $post_id ) ) {
+
+        the_row();
+
+        foreach ( [ 'text_left', 'text_right', 'wysiwyg_full' ] as $name ) {
+
+            $text = get_sub_field( $name, false );
+
+            if ( is_string( value: $text ) ) {
+
+                $parts[] = wpautop( strip_shortcodes( $text ) );
+
+            }
+
+        }
+
+    }
+
+    $description = trim( string: implode( separator: "\n", array: array_filter( array: array_map( callback: 'trim', array: $parts ) ) ) );
+
+    return trim( string: wp_kses_post( $description !== '' ? $description : strip_shortcodes( get_the_content( null, false, $post_id ) ) ) );
+
 }

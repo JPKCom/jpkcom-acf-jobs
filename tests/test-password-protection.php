@@ -374,7 +374,7 @@ function wp_safe_redirect( string $url, int $status = 302 ): never {
 
 // --- Load the plugin files ------------------------------------------------------
 
-foreach ( [ 'password-protection', 'helpers', 'redirects', 'template-loader', 'schema', 'jobs-data', 'shortcodes' ] as $file ) {
+foreach ( [ 'password-protection', 'job-state', 'helpers', 'redirects', 'template-loader', 'schema', 'jobs-data', 'shortcodes' ] as $file ) {
 	if ( is_file( "{$root}/includes/{$file}.php" ) ) {
 		require_once "{$root}/includes/{$file}.php";
 	}
@@ -542,10 +542,14 @@ foreach ( [ 'a page' => [], 'a REST response' => [ 'rest' => true ], 'an AJAX re
 echo "\nStructured data and field helper\n";
 
 request();
+$saved = $GLOBALS['meta'];
+
+// A filled job has no structured data either way.
+$GLOBALS['meta'][1]['job_closed'] = $GLOBALS['meta'][2]['job_closed'] = false;
+
 chk( 'no structured data for a locked job, whoever asks', jpkcom_acf_jobs_get_schema_job_posting( post_id: 2 ) === '' );
 chk( 'structured data for an open job', str_contains( jpkcom_acf_jobs_get_schema_job_posting( post_id: 1 ), 'JobPosting' ) );
 
-$saved  = $GLOBALS['meta'];
 $schema = static function ( int $company, int $location, array $fields = [] ): array {
 	$GLOBALS['store']   = [];
 	$GLOBALS['meta'][1] = $fields + [ 'job_company' => [ $GLOBALS['posts'][ $company ] ], 'job_location' => [ $GLOBALS['posts'][ $location ] ] ] + $GLOBALS['meta'][1];
@@ -559,13 +563,13 @@ chk( 'the salary is a number, not a formatted text', in_array( $data['baseSalary
 
 $home = [ 'job_work_type' => [ 'value' => 'homeoffice', 'label' => 'Home office' ] ];
 $data = $schema( 5, 7, $home );
-chk( 'home office with a locked location gives no empty list of countries', ( $data['jobLocationType'] ?? '' ) === 'TELECOMMUTE' && ! array_key_exists( 'applicantLocationRequirements', $data ) );
+chk( 'home office with a locked location gives no remote job without a country', $data !== [] && ! array_key_exists( 'jobLocationType', $data ) && ! array_key_exists( 'applicantLocationRequirements', $data ) );
 
 $GLOBALS['meta'][4] = [ 'job_location_place' => 'Stuttgart', 'job_location_country' => 'DE' ];
 $data = $schema( 3, 4, $home );
 chk(
 	'an open location has its address without empty parts, and its country',
-	( $data['jobLocation'] ?? null ) === [ [ '@type' => 'Place', 'address' => [ '@type' => 'PostalAddress', 'addressLocality' => 'Stuttgart', 'addressCountry' => 'DE' ] ] ]
+	( $data['jobLocationType'] ?? '' ) === 'TELECOMMUTE' && ( $data['jobLocation'] ?? null ) === [ [ '@type' => 'Place', 'address' => [ '@type' => 'PostalAddress', 'addressLocality' => 'Stuttgart', 'addressCountry' => 'DE' ] ] ]
 		&& ( $data['applicantLocationRequirements'] ?? null ) === [ [ '@type' => 'Country', 'name' => 'DE' ] ],
 	json_encode( $data )
 );
