@@ -25,7 +25,8 @@ if ( ! defined( constant_name: 'ABSPATH' ) ) {
  * 1. Child Theme: /wp-content/themes/your-child-theme/jpkcom-acf-jobs/
  * 2. Parent Theme: /wp-content/themes/your-theme/jpkcom-acf-jobs/
  * 3. MU plugin override: /wp-content/mu-plugins/jpkcom-acf-jobs-overrides/templates/
- * 4. Plugin itself: /wp-content/plugins/jpkcom-acf-jobs/templates/ (or debug-templates/ if WP_DEBUG)
+ * 4. Plugin itself, only if WP_DEBUG: /wp-content/plugins/jpkcom-acf-jobs/debug-templates/
+ * 5. Plugin itself: /wp-content/plugins/jpkcom-acf-jobs/templates/
  *
  * @since 1.0.0
  *
@@ -63,13 +64,19 @@ function jpkcom_acf_jobs_locate_template( string $template_name ): string|false 
 
     }
 
-    // Fallback: Plugin path
-    $folder = ( defined( constant_name: 'WP_DEBUG' ) && WP_DEBUG ) ? 'debug-templates/' : 'templates/';
-    $plugin_template = trailingslashit( JPKCOM_ACFJOBS_PLUGIN_PATH ) . $folder . $template_name;
+    // Fallback: Plugin path. debug-templates/ holds only the single and archive
+    // templates, so everything else comes from templates/ with WP_DEBUG too.
+    $folders = ( defined( constant_name: 'WP_DEBUG' ) && WP_DEBUG ) ? [ 'debug-templates/', 'templates/' ] : [ 'templates/' ];
 
-    if ( file_exists( filename: $plugin_template ) ) {
+    foreach ( $folders as $folder ) {
 
-        return $plugin_template;
+        $plugin_template = trailingslashit( JPKCOM_ACFJOBS_PLUGIN_PATH ) . $folder . $template_name;
+
+        if ( file_exists( filename: $plugin_template ) ) {
+
+            return $plugin_template;
+
+        }
 
     }
 
@@ -79,48 +86,11 @@ function jpkcom_acf_jobs_locate_template( string $template_name ): string|false 
 
 
 /**
- * Hook WordPress locate_template() to include plugin templates
- *
- * Allows plugin templates to be used with get_template_part() when theme doesn't provide them.
- *
- * @since 1.0.0
- *
- * @param string          $template       Located template path.
- * @param string|string[] $template_names Template file names.
- * @return string Located template path.
- */
-add_filter( 'locate_template', function( $template, $template_names ): string {
-
-    if ( empty( $template ) && ! empty( $template_names ) ) {
-
-        foreach ( (array) $template_names as $template_name ) {
-
-            if ( str_contains( haystack: $template_name, needle: 'jpkcom-acf-jobs/' ) ) {
-
-                $plugin_template = jpkcom_acf_jobs_locate_template( template_name: $template_name );
-
-                if ( $plugin_template && file_exists( filename: $plugin_template ) ) {
-
-                    return $plugin_template;
-
-                }
-
-            }
-
-        }
-
-    }
-
-    return $template;
-
-}, 10, 2 );
-
-
-/**
  * Template loader for singular and archive templates
  *
  * Intercepts WordPress template_include filter and loads custom templates
  * for job, job_company, and job_location post types (single and archive views).
+ * The embed view (/embed/) stays with WordPress, which has its own template for it.
  *
  * @since 1.0.0
  *
@@ -128,6 +98,12 @@ add_filter( 'locate_template', function( $template, $template_names ): string {
  * @return string Template path to use (plugin template or default).
  */
 function jpkcom_acf_jobs_template_include( string $template ): string {
+
+    if ( is_embed() ) {
+
+        return $template;
+
+    }
 
     // Handle single templates for custom post types
     if ( is_singular( [ 'job', 'job_company', 'job_location' ] ) ) {
@@ -140,7 +116,7 @@ function jpkcom_acf_jobs_template_include( string $template ): string {
 
             if ( $single_template ) {
 
-                return $single_template;
+                $template = $single_template;
 
             }
 
@@ -159,7 +135,7 @@ function jpkcom_acf_jobs_template_include( string $template ): string {
 
             if ( $archive_template ) {
 
-                return $archive_template;
+                $template = $archive_template;
 
             }
 
@@ -170,9 +146,11 @@ function jpkcom_acf_jobs_template_include( string $template ): string {
     /**
      * Filter final template path before returning
      *
-     * Last-chance filter to modify or override the template.
+     * Last-chance filter to modify or override the template. Runs on every page
+     * except embeds.
      *
      * @since 1.0.0
+     * @since 1.6.0 Also runs for the plugin's own single and archive templates.
      *
      * @param string $template Template path to be used.
      */
