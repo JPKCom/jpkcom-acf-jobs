@@ -247,6 +247,74 @@ taxonomy_slugs_exist(
 	$scan
 );
 
+echo "\nFunction names\n";
+
+/**
+ * Assert that every global function of the plugin starts with jpkcom_.
+ *
+ * Other names can belong to somebody else: up to 1.5.12 this plugin defined
+ * acf_get_field_label(), a name in ACF's own namespace. The updater class is
+ * shared by all JPKCom plugins and has its own test.
+ *
+ * @since 1.6.0
+ *
+ * @param string $label Human-readable check name.
+ * @param array  $roots Directories and single files to scan.
+ */
+function functions_are_prefixed( string $label, array $roots ): void {
+	global $pass, $fail;
+
+	$found = 0;
+	$hits  = [];
+	$files = [];
+
+	foreach ( $roots as $root ) {
+		if ( is_file( $root ) ) {
+			$files[] = $root;
+		} elseif ( is_dir( $root ) ) {
+			foreach ( new RecursiveIteratorIterator( new RecursiveDirectoryIterator( $root, FilesystemIterator::SKIP_DOTS ) ) as $file ) {
+				$files[] = $file->getPathname();
+			}
+		}
+	}
+
+	foreach ( $files as $path ) {
+		if ( ! str_ends_with( $path, '.php' ) || basename( $path ) === 'class-plugin-updater.php' ) {
+			continue;
+		}
+
+		$tokens = array_values( array_filter(
+			PhpToken::tokenize( (string) file_get_contents( $path ) ),
+			static fn( PhpToken $token ): bool => ! $token->isIgnorable()
+		) );
+
+		foreach ( $tokens as $i => $token ) {
+			// A closure has a parenthesis here instead of a name.
+			if ( $token->is( T_FUNCTION ) && $tokens[ $i + 1 ]->is( T_STRING ) ) {
+				$found++;
+				if ( ! str_starts_with( $tokens[ $i + 1 ]->text, 'jpkcom_' ) ) {
+					$hits[] = sprintf( '%s:%d  %s()', basename( $path ), $token->line, $tokens[ $i + 1 ]->text );
+				}
+			}
+		}
+	}
+
+	if ( $found > 0 && empty( $hits ) ) {
+		$pass++;
+		echo "  PASS  {$label}\n";
+		return;
+	}
+
+	$fail++;
+	echo "  FAIL  {$label}\n";
+
+	foreach ( $hits as $hit ) {
+		echo "        {$hit}\n";
+	}
+}
+
+functions_are_prefixed( 'every function starts with jpkcom_', $scan );
+
 printf( "\n  %d passed, %d failed\n", $pass, $fail );
 
 exit( $fail > 0 ? 1 : 0 );

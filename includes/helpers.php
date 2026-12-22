@@ -13,6 +13,42 @@ if ( ! defined( constant_name: 'ABSPATH' ) ) {
 }
 
 
+if ( ! function_exists( function: 'jpkcom_acf_value_to_text' ) ) {
+    /**
+     * Turn any ACF value into plain text
+     *
+     * Taxonomy, post object and user fields return objects, which cannot be cast
+     * to a string. An object of an unknown class gives an empty text rather than
+     * its properties: those of a user or a post contain data nobody should see.
+     *
+     * @since 1.6.0
+     *
+     * @param mixed $value Value of a field, or a part of it.
+     * @return string Unescaped text; the parts of a list separated by commas.
+     */
+    function jpkcom_acf_value_to_text( mixed $value ): string {
+
+        if ( is_array( value: $value ) ) {
+
+            $parts = array_map( callback: 'jpkcom_acf_value_to_text', array: $value );
+
+            return implode( separator: ', ', array: array_filter( array: $parts, callback: static fn( string $part ): bool => $part !== '' ) );
+
+        }
+
+        return match ( true ) {
+            $value instanceof WP_Term    => (string) $value->name,
+            $value instanceof WP_Post    => (string) $value->post_title,
+            $value instanceof WP_User    => (string) $value->display_name,
+            $value instanceof Stringable => (string) $value,
+            is_scalar( value: $value )   => (string) $value,
+            default                      => '',
+        };
+
+    }
+}
+
+
 if ( ! function_exists( function: 'jpkcom_render_acf_fields' ) ) {
 
     /**
@@ -25,6 +61,12 @@ if ( ! function_exists( function: 'jpkcom_render_acf_fields' ) ) {
      * - True/False: Badge indicators
      * - Repeater: Responsive tables
      * - Groups: Nested definition lists
+     * - Taxonomies and other objects: their name
+     *
+     * Prints nothing for a post whose password the visitor has not entered.
+     *
+     * jpkcom-acf-jobs and jpkcom-acf-references both contain this function, and the
+     * one loaded first is used for both. Keep the two copies identical.
      *
      * @since 1.0.0
      *
@@ -154,8 +196,7 @@ if ( ! function_exists( function: 'jpkcom_render_acf_fields' ) ) {
 
                             foreach ( $row as $col ) {
 
-                                if ( is_array( value: $col ) ) $col = implode( separator: ', ', array: array_filter( array: $col ) );
-                                echo '<td>' . esc_html( $col ) . '</td>';
+                                echo '<td>' . esc_html( jpkcom_acf_value_to_text( value: $col ) ) . '</td>';
 
                             }
 
@@ -177,7 +218,7 @@ if ( ! function_exists( function: 'jpkcom_render_acf_fields' ) ) {
 
                             if ( empty( $sub_val ) ) continue;
                             echo '<dt class="col-sm-4 small text-muted">' . esc_html( jpkcom_get_acf_field_label( field_name_or_key: $sub_key, post_type: $post_type ) ) . '</dt>';
-                            echo '<dd class="col-sm-8 small">' . esc_html( is_array( value: $sub_val ) ? implode( separator: ', ', array: $sub_val ) : $sub_val ) . '</dd>';
+                            echo '<dd class="col-sm-8 small">' . esc_html( jpkcom_acf_value_to_text( value: $sub_val ) ) . '</dd>';
 
                         }
 
@@ -195,12 +236,19 @@ if ( ! function_exists( function: 'jpkcom_render_acf_fields' ) ) {
 
                             if ( is_array( value: $item ) ) {
 
+                                // Objects become their name: encoded, they would show all their properties.
+                                array_walk_recursive( $item, static function ( mixed &$part ): void {
+
+                                    $part = is_object( value: $part ) ? jpkcom_acf_value_to_text( value: $part ) : $part;
+
+                                } );
+
                                 $flat_value = wp_json_encode( $item, JSON_UNESCAPED_UNICODE | JSON_UNESCAPED_SLASHES );
                                 echo '<li class="list-group-item small text-break"><code>' . esc_html( $flat_value ) . '</code></li>';
 
                             } else {
 
-                                echo '<li class="list-group-item small text-break">' . esc_html( (string) $item ) . '</li>';
+                                echo '<li class="list-group-item small text-break">' . esc_html( jpkcom_acf_value_to_text( value: $item ) ) . '</li>';
 
                             }
 
@@ -210,7 +258,7 @@ if ( ! function_exists( function: 'jpkcom_render_acf_fields' ) ) {
 
                     } else {
 
-                        echo wp_kses_post( (string) $value );
+                        echo wp_kses_post( jpkcom_acf_value_to_text( value: $value ) );
 
                     }
                     break;
@@ -224,44 +272,6 @@ if ( ! function_exists( function: 'jpkcom_render_acf_fields' ) ) {
         echo '</dl>';
     
     }
-}
-
-
-if ( ! function_exists( function: 'acf_get_field_label' ) ) {
-    /**
-     * Get ACF field label by field key or field name
-     *
-     * Attempts to retrieve the field label from ACF. If not found,
-     * returns a formatted fallback based on the field name/key.
-     *
-     * @since 1.0.0
-     *
-     * @param string $field_key_or_name Field key (e.g., 'field_abc123') or field name (e.g., 'job_title').
-     * @return string Field label or formatted fallback string.
-     */
-    function acf_get_field_label( string $field_key_or_name ): string {
-
-        if ( function_exists( function: 'acf_get_field' ) ) {
-
-            $field = acf_get_field( $field_key_or_name );
-
-            if ( $field && ! empty( $field['label'] ) ) {
-
-                return $field['label'];
-
-            }
-
-        }
-
-        // Fallback: remove field_ prefix and format nicely
-        $clean_name = str_starts_with( haystack: $field_key_or_name, needle: 'field_' )
-            ? substr( string: $field_key_or_name, offset: 6 )
-            : $field_key_or_name;
-
-        return ucfirst( string: str_replace( search: '_', replace: ' ', subject: $clean_name ) );
-
-    }
-
 }
 
 
